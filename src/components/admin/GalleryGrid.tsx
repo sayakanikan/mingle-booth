@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { SessionData } from '@/types';
-import { deleteSessionAction, clearSessionsAction } from '@/actions/sessions';
+import { deleteSessionAction, clearSessionsAction, enqueuePrintJobAction } from '@/actions/sessions';
 import { updateEventAction } from '@/actions/events';
 import { regenerateSessionMedia, RegenerateEventConfig } from '@/lib/booth/regenerate';
 import { useToast } from '@/components/ui/Toast';
@@ -35,7 +35,24 @@ export function GalleryGrid({
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
   const [regenerateProgress, setRegenerateProgress] = useState<string>('');
   const [regeneratingAll, setRegeneratingAll] = useState(false);
+  const [printingId, setPrintingId] = useState<string | null>(null);
   const { toast } = useToast();
+
+  const executePrintSession = async (session: SessionData) => {
+    setPrintingId(session.id);
+    try {
+      const res = await enqueuePrintJobAction({ sessionId: session.id, copies: 1 });
+      if (res.success) {
+        toast(`Print job queued (${res.paperFormat ?? '4R'} on 4R paper)!`, 'success');
+      } else {
+        toast('Failed to queue print: ' + (res.error || 'Unknown error'), 'error');
+      }
+    } catch (err: unknown) {
+      toast((err as Error).message, 'error');
+    } finally {
+      setPrintingId(null);
+    }
+  };
 
   const executeRegenerateSession = async (session: SessionData) => {
     setRegeneratingId(session.id);
@@ -380,6 +397,15 @@ export function GalleryGrid({
                   >
                     ⬇
                   </a>
+                  <button
+                    type="button"
+                    disabled={isDeleting || isRegenerating || printingId === s.id || deletingId !== null}
+                    onClick={() => executePrintSession(s)}
+                    className="btn btn-secondary btn-sm w-9 h-9 flex items-center justify-center hover:border-amber-400 hover:text-amber-200 transition-colors disabled:opacity-50"
+                    title="Send to print queue (4R)"
+                  >
+                    {printingId === s.id ? '⏳' : '🖨️'}
+                  </button>
                   <button
                     type="button"
                     disabled={isDeleting || isRegenerating || regeneratingAll || deletingId !== null}

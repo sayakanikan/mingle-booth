@@ -85,3 +85,21 @@ model SessionPhoto {
   @@index([sessionId, slotIndex], map: "photos_session_idx")
   @@map("session_photos")
 }
+
+
+model PrintJob {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId    String   @map("session_id")
+  eventId      String   @map("event_id")
+  stripUrl     String   @map("strip_url")
+  paperFormat  String   @default("4R") @map("paper_format")
+  copies       Int      @default(1)
+  status       String   @default("pending")
+  errorMessage String?  @map("error_message")
+  source       String   @default("android")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, createdAt], map: "print_jobs_status_idx")
+  @@map("print_jobs")
+}

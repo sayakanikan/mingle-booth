@@ -267,3 +267,42 @@ export async function updateSessionMediaAction(params: {
     return { success: false, error: (err as Error).message };
   }
 }
+
+export async function enqueuePrintJobAction(params: {
+  sessionId: string;
+  copies?: number;
+}): Promise<{ success: boolean; paperFormat?: string; error?: string }> {
+  await requireAdmin();
+
+  try {
+    const session = await prisma.photoSession.findUnique({
+      where: { id: params.sessionId },
+    });
+    if (!session) {
+      return { success: false, error: 'Session not found' };
+    }
+    if (!session.stripUrl) {
+      return { success: false, error: 'Session has no photostrip URL' };
+    }
+
+    const ratio = session.stripH > 0 ? session.stripW / session.stripH : 0.66;
+    const paperFormat = ratio < 0.5 ? '2R' : '4R';
+    const copies = Math.max(1, Math.min(10, params.copies ?? 1));
+
+    await prisma.printJob.create({
+      data: {
+        sessionId: session.id,
+        eventId: session.eventId,
+        stripUrl: session.stripUrl,
+        paperFormat,
+        copies,
+        status: 'pending',
+        source: 'web_admin',
+      },
+    });
+
+    return { success: true, paperFormat };
+  } catch (err: unknown) {
+    return { success: false, error: (err as Error).message };
+  }
+}
