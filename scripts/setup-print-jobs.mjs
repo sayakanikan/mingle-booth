@@ -39,6 +39,8 @@ do $$ begin
   create policy "public_all" on public.print_jobs
     for all using (true) with check (true);
 exception when duplicate_object then null; end $$;
+
+alter table public.events add column if not exists print_limit integer;
 `;
 
 async function main() {

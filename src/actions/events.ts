@@ -17,6 +17,7 @@ export async function getEventsAction(): Promise<EventData[]> {
         subtitle: true,
         isActive: true,
         saveToLocalGallery: true,
+        printLimit: true,
         createdAt: true,
         _count: {
           select: { sessions: true },
@@ -36,6 +37,7 @@ export async function getEventsAction(): Promise<EventData[]> {
       createdAt: e.createdAt.toISOString(),
       sessionCount: e._count?.sessions ?? 0,
       saveToLocalGallery: Boolean(e.saveToLocalGallery),
+      printLimit: e.printLimit ?? null,
     }));
   } catch (err) {
     console.error('Failed to get events:', err);
@@ -43,11 +45,20 @@ export async function getEventsAction(): Promise<EventData[]> {
   }
 }
 
+function validatePrintLimit(val: number | null | undefined): { ok: true; value: number | null } | { ok: false; error: string } {
+  if (val === undefined || val === null) return { ok: true, value: null };
+  if (!Number.isInteger(val) || val < 1 || val > 99) {
+    return { ok: false, error: 'Max prints per session must be a whole number between 1 and 99 (or empty for unlimited).' };
+  }
+  return { ok: true, value: val };
+}
+
 export async function createEventAction(params: {
   title: string;
   subtitle: string;
   setActive?: boolean;
   saveToLocalGallery?: boolean;
+  printLimit?: number | null;
 }): Promise<{ success: boolean; eventId?: string; error?: string }> {
   await requireAdmin();
 
@@ -57,6 +68,11 @@ export async function createEventAction(params: {
 
     if (!title) {
       return { success: false, error: 'Event title is required' };
+    }
+
+    const limitCheck = validatePrintLimit(params.printLimit);
+    if (!limitCheck.ok) {
+      return { success: false, error: limitCheck.error };
     }
 
     const count = await prisma.event.count();
@@ -76,6 +92,7 @@ export async function createEventAction(params: {
           subtitle,
           isActive: shouldActivate,
           saveToLocalGallery: Boolean(params.saveToLocalGallery),
+          printLimit: limitCheck.value,
         },
       });
 
@@ -116,12 +133,12 @@ export async function activateEventAction(eventId: string): Promise<{ success: b
 
 export async function updateEventAction(
   eventId: string,
-  patch: { title?: string; subtitle?: string; saveToLocalGallery?: boolean }
+  patch: { title?: string; subtitle?: string; saveToLocalGallery?: boolean; printLimit?: number | null }
 ): Promise<{ success: boolean; error?: string }> {
   await requireAdmin();
 
   try {
-    const data: { title?: string; subtitle?: string; saveToLocalGallery?: boolean } = {};
+    const data: { title?: string; subtitle?: string; saveToLocalGallery?: boolean; printLimit?: number | null } = {};
 
     if (patch.title !== undefined) {
       const title = patch.title.trim();
@@ -137,6 +154,14 @@ export async function updateEventAction(
 
     if (patch.saveToLocalGallery !== undefined) {
       data.saveToLocalGallery = patch.saveToLocalGallery;
+    }
+
+    if (patch.printLimit !== undefined) {
+      const limitCheck = validatePrintLimit(patch.printLimit);
+      if (!limitCheck.ok) {
+        return { success: false, error: limitCheck.error };
+      }
+      data.printLimit = limitCheck.value;
     }
 
     await prisma.event.update({
@@ -226,6 +251,7 @@ export async function getEventWithSessionsAction(eventId: string): Promise<{
       createdAt: event.createdAt.toISOString(),
       sessionCount: event.sessions.length,
       saveToLocalGallery: Boolean(event.saveToLocalGallery),
+      printLimit: event.printLimit ?? null,
       stripBgColor: event.stripBgColor,
       stripTextColor: event.stripTextColor,
       stripShowTitle: event.stripShowTitle,

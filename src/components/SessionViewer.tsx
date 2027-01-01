@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useToast } from '@/components/ui/Toast';
+import { drawQRCode } from '@/lib/booth/qr';
 
 interface SessionViewerProps {
   title?: string;
@@ -11,6 +12,9 @@ interface SessionViewerProps {
   originalUrls?: string[];
   isCloud?: boolean;
   eventId?: string;
+  printCode?: string;
+  printLimit?: number | null;
+  printsUsed?: number;
 }
 
 export function SessionViewer({
@@ -19,9 +23,27 @@ export function SessionViewer({
   gifUrl,
   originalUrls = [],
   eventId,
+  printCode,
+  printLimit = null,
+  printsUsed = 0,
 }: SessionViewerProps) {
   const { toast } = useToast();
   const [downloadingUrl, setDownloadingUrl] = useState<string | null>(null);
+  const printQrRef = useRef<HTMLCanvasElement | null>(null);
+
+  const limitReached = printLimit != null && printsUsed >= printLimit;
+  const printsLeft = printLimit != null ? Math.max(0, printLimit - printsUsed) : null;
+
+  useEffect(() => {
+    if (printCode && !limitReached && printQrRef.current) {
+      drawQRCode(printQrRef.current, printCode, {
+        width: 260,
+        darkColor: '#000000',
+        lightColor: '#ffffff',
+        margin: 2,
+      }).catch(console.warn);
+    }
+  }, [printCode, limitReached]);
 
   const downloadAsset = async (url: string, filename: string) => {
     try {
@@ -83,6 +105,41 @@ export function SessionViewer({
           Your photo session memories
         </p>
       </div>
+
+      {printCode && (
+        <div className="w-full max-w-sm glass rounded-3xl border border-[#e24a21]/35 ring-1 ring-[#e24a21]/20 p-5 sm:p-6 mb-6 flex flex-col items-center text-center gap-3 shadow-2xl">
+          <h2 className="text-base sm:text-lg font-bold text-[#faf6ee]">
+            🖨️ Get Your Print
+          </h2>
+          {limitReached ? (
+            <p className="text-xs sm:text-sm text-[#c8beb7] leading-relaxed">
+              Print limit reached for this session. Please ask our staff for help.
+            </p>
+          ) : (
+            <>
+              <div className="bg-white p-3 rounded-2xl shadow-lg">
+                <canvas
+                  ref={printQrRef}
+                  width={260}
+                  height={260}
+                  className="w-52 h-52 sm:w-56 sm:h-56 block"
+                />
+              </div>
+              <p className="text-xs sm:text-sm text-[#faf6ee]/90 font-medium leading-relaxed">
+                Show this QR code to the camera at the Printing Station
+              </p>
+              <p className="text-[11px] text-[#c8beb7]">
+                Tip: turn your screen brightness up
+              </p>
+              {printsLeft != null && (
+                <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#e24a21]/20 text-[#fdeee9] border border-[#e24a21]/30">
+                  {printsLeft} {printsLeft === 1 ? 'print' : 'prints'} left
+                </span>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {!hasPhotos && (
         <div className="my-auto text-center p-8 glass rounded-3xl max-w-sm mt-8 border border-white/10">

@@ -25,6 +25,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   const [subtitle, setSubtitle] = useState('');
   const [setActiveNow, setSetActiveNow] = useState(true);
   const [saveToLocalGallery, setSaveToLocalGallery] = useState(false);
+  const [printLimitInput, setPrintLimitInput] = useState('');
   
   // Granular loading states
   const [creatingLoading, setCreatingLoading] = useState(false);
@@ -41,6 +42,8 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
       return;
     }
 
+    const parsedLimit = printLimitInput.trim() === '' ? null : Number(printLimitInput.trim());
+
     setCreatingLoading(true);
     try {
       const res = await createEventAction({
@@ -48,6 +51,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         subtitle,
         setActive: setActiveNow,
         saveToLocalGallery,
+        printLimit: parsedLimit,
       });
 
       if (res.success && res.eventId) {
@@ -60,6 +64,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
           createdAt: new Date().toISOString(),
           sessionCount: 0,
           saveToLocalGallery,
+          printLimit: parsedLimit,
         };
 
         setEvents((prev) => {
@@ -72,6 +77,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         setTitle('');
         setSubtitle('');
         setSaveToLocalGallery(false);
+        setPrintLimitInput('');
         setIsCreating(false);
       } else {
         toast('Error creating event: ' + res.error, 'error');
@@ -115,6 +121,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         title: editingEvent.title,
         subtitle: editingEvent.subtitle,
         saveToLocalGallery: editingEvent.saveToLocalGallery,
+        printLimit: editingEvent.printLimit ?? null,
       });
 
       if (res.success) {
@@ -384,6 +391,23 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                 />
               </div>
 
+              <div>
+                <label className="text-xs font-semibold text-zinc-300 block mb-1">
+                  Max prints per session (empty = unlimited)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  step={1}
+                  placeholder="Unlimited"
+                  value={printLimitInput}
+                  disabled={creatingLoading}
+                  onChange={(e) => setPrintLimitInput(e.target.value)}
+                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                />
+              </div>
+
               <div className="flex items-center gap-2.5 pt-1">
                 <input
                   type="checkbox"
@@ -484,6 +508,28 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                   disabled={updatingLoading}
                   onChange={(e) =>
                     setEditingEvent({ ...editingEvent, subtitle: e.target.value })
+                  }
+                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-zinc-300 block mb-1">
+                  Max prints per session (empty = unlimited)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  step={1}
+                  placeholder="Unlimited"
+                  value={editingEvent.printLimit ?? ''}
+                  disabled={updatingLoading}
+                  onChange={(e) =>
+                    setEditingEvent({
+                      ...editingEvent,
+                      printLimit: e.target.value.trim() === '' ? null : Number(e.target.value),
+                    })
                   }
                   className="input text-xs sm:text-sm w-full disabled:opacity-50"
                 />

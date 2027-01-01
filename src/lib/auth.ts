@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 
 const SESSION_COOKIE_NAME = 'mb_admin_session';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'mingle-booth-default-session-secret-key-32b';
+export const SESSION_SECRET = process.env.SESSION_SECRET || 'mingle-booth-default-session-secret-key-32b';
 const SESSION_DURATION_HOURS = 12;
 
 export async function hashPassword(password: string): Promise<string> {

@@ -24,6 +24,7 @@ model Event {
   mirrorCamera      Boolean        @default(true) @map("mirror_camera")
   mirrorResult      Boolean        @default(true) @map("mirror_result")
   saveToLocalGallery Boolean       @default(false) @map("save_to_local_gallery")
+  printLimit        Int?           @map("print_limit")
   isActive          Boolean        @default(false) @map("is_active")
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz

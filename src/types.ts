@@ -24,6 +24,7 @@ export interface EventData {
   createdAt: string;
   sessionCount?: number;
   saveToLocalGallery?: boolean;
+  printLimit?: number | null;
   stripBgColor?: string;
   stripTextColor?: string;
   stripShowTitle?: boolean;
@@ -39,6 +40,7 @@ export interface BoothSettings {
   mirrorCamera: boolean;
   mirrorResult?: boolean;
   saveToLocalGallery?: boolean;
+  printLimit?: number | null;
   eventTitle: string;
   eventSubtitle: string;
   brandLogoDataUrl: string | null;
