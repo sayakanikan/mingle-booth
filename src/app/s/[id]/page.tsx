@@ -17,7 +17,7 @@ export default async function ViewerPage({ params }: ViewerPageProps) {
         orderBy: { slotIndex: 'asc' },
       },
       event: {
-        select: { id: true, title: true, printLimit: true },
+        select: { id: true, title: true, printLimit: true, printEnabled: true },
       },
     },
   });
@@ -27,10 +27,11 @@ export default async function ViewerPage({ params }: ViewerPageProps) {
   }
 
   const isCloud = session.stripUrl.startsWith('http');
+  const printEnabled = session.event.printEnabled ?? true;
   const printLimit = session.event.printLimit ?? null;
-  const printCode = isCloud ? createPrintCode(session.id) : undefined;
+  const printCode = isCloud && printEnabled ? createPrintCode(session.id) : undefined;
   const printsUsed =
-    isCloud && printLimit != null
+    isCloud && printEnabled && printLimit != null
       ? await prisma.printJob.count({
           where: {
             sessionId: session.id,

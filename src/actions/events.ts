@@ -18,6 +18,7 @@ export async function getEventsAction(): Promise<EventData[]> {
         isActive: true,
         saveToLocalGallery: true,
         printLimit: true,
+        printEnabled: true,
         createdAt: true,
         _count: {
           select: { sessions: true },
@@ -38,6 +39,7 @@ export async function getEventsAction(): Promise<EventData[]> {
       sessionCount: e._count?.sessions ?? 0,
       saveToLocalGallery: Boolean(e.saveToLocalGallery),
       printLimit: e.printLimit ?? null,
+      printEnabled: e.printEnabled ?? true,
     }));
   } catch (err) {
     console.error('Failed to get events:', err);
@@ -59,6 +61,7 @@ export async function createEventAction(params: {
   setActive?: boolean;
   saveToLocalGallery?: boolean;
   printLimit?: number | null;
+  printEnabled?: boolean;
 }): Promise<{ success: boolean; eventId?: string; error?: string }> {
   await requireAdmin();
 
@@ -93,6 +96,7 @@ export async function createEventAction(params: {
           isActive: shouldActivate,
           saveToLocalGallery: Boolean(params.saveToLocalGallery),
           printLimit: limitCheck.value,
+          printEnabled: params.printEnabled ?? true,
         },
       });
 
@@ -133,12 +137,12 @@ export async function activateEventAction(eventId: string): Promise<{ success: b
 
 export async function updateEventAction(
   eventId: string,
-  patch: { title?: string; subtitle?: string; saveToLocalGallery?: boolean; printLimit?: number | null }
+  patch: { title?: string; subtitle?: string; saveToLocalGallery?: boolean; printLimit?: number | null; printEnabled?: boolean }
 ): Promise<{ success: boolean; error?: string }> {
   await requireAdmin();
 
   try {
-    const data: { title?: string; subtitle?: string; saveToLocalGallery?: boolean; printLimit?: number | null } = {};
+    const data: { title?: string; subtitle?: string; saveToLocalGallery?: boolean; printLimit?: number | null; printEnabled?: boolean } = {};
 
     if (patch.title !== undefined) {
       const title = patch.title.trim();
@@ -162,6 +166,10 @@ export async function updateEventAction(
         return { success: false, error: limitCheck.error };
       }
       data.printLimit = limitCheck.value;
+    }
+
+    if (patch.printEnabled !== undefined) {
+      data.printEnabled = patch.printEnabled;
     }
 
     await prisma.event.update({
@@ -252,6 +260,7 @@ export async function getEventWithSessionsAction(eventId: string): Promise<{
       sessionCount: event.sessions.length,
       saveToLocalGallery: Boolean(event.saveToLocalGallery),
       printLimit: event.printLimit ?? null,
+      printEnabled: event.printEnabled ?? true,
       stripBgColor: event.stripBgColor,
       stripTextColor: event.stripTextColor,
       stripShowTitle: event.stripShowTitle,

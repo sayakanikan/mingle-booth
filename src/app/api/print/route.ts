@@ -16,13 +16,17 @@ export async function POST(req: Request) {
     where: { id: sessionId },
     include: {
       event: {
-        select: { printLimit: true },
+        select: { printLimit: true, printEnabled: true },
       },
     },
   });
 
   if (!session || !session.stripUrl || !session.stripUrl.startsWith('http')) {
     return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  }
+
+  if (!session.event.printEnabled) {
+    return NextResponse.json({ error: 'printing_disabled' }, { status: 403 });
   }
 
   const limit = session.event.printLimit ?? null;

@@ -277,9 +277,17 @@ export async function enqueuePrintJobAction(params: {
   try {
     const session = await prisma.photoSession.findUnique({
       where: { id: params.sessionId },
+      include: {
+        event: {
+          select: { printEnabled: true },
+        },
+      },
     });
     if (!session) {
       return { success: false, error: 'Session not found' };
+    }
+    if (!session.event.printEnabled) {
+      return { success: false, error: 'Printing is disabled for this event' };
     }
     if (!session.stripUrl) {
       return { success: false, error: 'Session has no photostrip URL' };

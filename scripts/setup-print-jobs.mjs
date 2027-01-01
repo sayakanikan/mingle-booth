@@ -41,6 +41,7 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 alter table public.events add column if not exists print_limit integer;
+alter table public.events add column if not exists print_enabled boolean not null default true;
 `;
 
 async function main() {

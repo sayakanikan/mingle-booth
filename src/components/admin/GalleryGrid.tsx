@@ -14,6 +14,7 @@ interface GalleryGridProps {
   eventName?: string;
   eventSubtitle?: string;
   initialSaveToLocalGallery?: boolean;
+  printEnabled?: boolean;
   eventConfig?: RegenerateEventConfig;
 }
 
@@ -23,6 +24,7 @@ export function GalleryGrid({
   eventName,
   eventSubtitle,
   initialSaveToLocalGallery = false,
+  printEnabled = true,
   eventConfig,
 }: GalleryGridProps) {
   const [sessions, setSessions] = useState<SessionData[]>(initialSessions);
@@ -399,10 +401,10 @@ export function GalleryGrid({
                   </a>
                   <button
                     type="button"
-                    disabled={isDeleting || isRegenerating || printingId === s.id || deletingId !== null}
+                    disabled={!printEnabled || isDeleting || isRegenerating || printingId === s.id || deletingId !== null}
                     onClick={() => executePrintSession(s)}
                     className="btn btn-secondary btn-sm w-9 h-9 flex items-center justify-center hover:border-amber-400 hover:text-amber-200 transition-colors disabled:opacity-50"
-                    title="Send to print queue (4R)"
+                    title={!printEnabled ? 'Printing is disabled for this event' : 'Send to print queue (4R)'}
                   >
                     {printingId === s.id ? '⏳' : '🖨️'}
                   </button>

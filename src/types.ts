@@ -25,6 +25,7 @@ export interface EventData {
   sessionCount?: number;
   saveToLocalGallery?: boolean;
   printLimit?: number | null;
+  printEnabled?: boolean;
   stripBgColor?: string;
   stripTextColor?: string;
   stripShowTitle?: boolean;
@@ -41,6 +42,7 @@ export interface BoothSettings {
   mirrorResult?: boolean;
   saveToLocalGallery?: boolean;
   printLimit?: number | null;
+  printEnabled?: boolean;
   eventTitle: string;
   eventSubtitle: string;
   brandLogoDataUrl: string | null;

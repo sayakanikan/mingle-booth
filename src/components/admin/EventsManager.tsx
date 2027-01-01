@@ -26,6 +26,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   const [setActiveNow, setSetActiveNow] = useState(true);
   const [saveToLocalGallery, setSaveToLocalGallery] = useState(false);
   const [printLimitInput, setPrintLimitInput] = useState('');
+  const [printEnabled, setPrintEnabled] = useState(true);
   
   // Granular loading states
   const [creatingLoading, setCreatingLoading] = useState(false);
@@ -52,6 +53,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         setActive: setActiveNow,
         saveToLocalGallery,
         printLimit: parsedLimit,
+        printEnabled,
       });
 
       if (res.success && res.eventId) {
@@ -65,6 +67,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
           sessionCount: 0,
           saveToLocalGallery,
           printLimit: parsedLimit,
+          printEnabled,
         };
 
         setEvents((prev) => {
@@ -78,6 +81,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         setSubtitle('');
         setSaveToLocalGallery(false);
         setPrintLimitInput('');
+        setPrintEnabled(true);
         setIsCreating(false);
       } else {
         toast('Error creating event: ' + res.error, 'error');
@@ -122,6 +126,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         subtitle: editingEvent.subtitle,
         saveToLocalGallery: editingEvent.saveToLocalGallery,
         printLimit: editingEvent.printLimit ?? null,
+        printEnabled: editingEvent.printEnabled ?? true,
       });
 
       if (res.success) {
@@ -271,6 +276,14 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                         💾 Local
                       </span>
                     )}
+                    {ev.printEnabled === false && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-zinc-500/20 text-zinc-300 border border-white/15 shadow-sm"
+                        title="Printing is disabled for this event"
+                      >
+                        🚫 No Print
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1.5">
@@ -391,6 +404,20 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                 />
               </div>
 
+              <div className="flex items-center gap-2.5 pt-1">
+                <input
+                  type="checkbox"
+                  id="createPrintEnabled"
+                  checked={printEnabled}
+                  disabled={creatingLoading}
+                  onChange={(e) => setPrintEnabled(e.target.checked)}
+                  className="w-4 h-4 rounded text-[#e24a21] bg-black/40 border-white/20 focus:ring-[#e24a21]"
+                />
+                <label htmlFor="createPrintEnabled" className="text-xs text-zinc-300 cursor-pointer select-none">
+                  Enable Printing for this Event
+                </label>
+              </div>
+
               <div>
                 <label className="text-xs font-semibold text-zinc-300 block mb-1">
                   Max prints per session (empty = unlimited)
@@ -402,7 +429,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                   step={1}
                   placeholder="Unlimited"
                   value={printLimitInput}
-                  disabled={creatingLoading}
+                  disabled={creatingLoading || !printEnabled}
                   onChange={(e) => setPrintLimitInput(e.target.value)}
                   className="input text-xs sm:text-sm w-full disabled:opacity-50"
                 />
@@ -513,6 +540,25 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                 />
               </div>
 
+              <div className="flex items-center gap-2.5 pt-1">
+                <input
+                  type="checkbox"
+                  id="editPrintEnabled"
+                  checked={editingEvent.printEnabled ?? true}
+                  disabled={updatingLoading}
+                  onChange={(e) =>
+                    setEditingEvent({
+                      ...editingEvent,
+                      printEnabled: e.target.checked,
+                    })
+                  }
+                  className="w-4 h-4 rounded text-[#e24a21] bg-black/40 border-white/20 focus:ring-[#e24a21]"
+                />
+                <label htmlFor="editPrintEnabled" className="text-xs text-zinc-300 cursor-pointer select-none">
+                  Enable Printing for this Event
+                </label>
+              </div>
+
               <div>
                 <label className="text-xs font-semibold text-zinc-300 block mb-1">
                   Max prints per session (empty = unlimited)
@@ -524,7 +570,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                   step={1}
                   placeholder="Unlimited"
                   value={editingEvent.printLimit ?? ''}
-                  disabled={updatingLoading}
+                  disabled={updatingLoading || editingEvent.printEnabled === false}
                   onChange={(e) =>
                     setEditingEvent({
                       ...editingEvent,
