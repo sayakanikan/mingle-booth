@@ -14,6 +14,7 @@ import {
   updateFrameSlotsAction,
 } from '@/actions/frames';
 import { useToast } from '@/components/ui/Toast';
+import { CheckIcon, CloseIcon, EditIcon, PlusIcon, UploadIcon } from '@/components/ui/Icons';
 
 interface FrameManagerProps {
   settings: BoothSettings;
@@ -66,7 +67,7 @@ export function FrameManager({ settings }: FrameManagerProps) {
         };
         setFrames((prev) => [...prev.map((f) => ({ ...f, isActive: false })), newFrame]);
         setActiveFrameId(res.frameId);
-        toast(`Added & activated "${tpl.name}"!`, 'success');
+        toast(`Added and activated "${tpl.name}"`, 'success');
       } else {
         toast('Error: ' + res.error, 'error');
       }
@@ -102,7 +103,6 @@ export function FrameManager({ settings }: FrameManagerProps) {
         const width = img.naturalWidth;
         const height = img.naturalHeight;
         const ratio = width / height;
-        // 2R photostrips are ~1:3 (0.33); 4R postcards are ~2:3 (0.67) or 3:2 (1.5)
         const detectedFormat: '2R' | '4R' = ratio < 0.5 ? '2R' : '4R';
 
         setPendingUpload({
@@ -132,7 +132,7 @@ export function FrameManager({ settings }: FrameManagerProps) {
       detectedSlots = await detectSlots(dataUrl);
       toast(
         detectedSlots.length
-          ? `Detected ${detectedSlots.length} slot(s) for ${format} frame!`
+          ? `Detected ${detectedSlots.length} slot(s) for ${format} frame`
           : 'No transparent areas found — draw slots manually',
         'info'
       );
@@ -180,7 +180,7 @@ export function FrameManager({ settings }: FrameManagerProps) {
           };
           setFrames((prev) => [...prev.map((f) => ({ ...f, isActive: false })), newFrame]);
           setActiveFrameId(res.frameId);
-          toast('Frame saved & activated!', 'success');
+          toast('Frame saved and activated', 'success');
         } else {
           toast('Failed to save frame: ' + res.error, 'error');
         }
@@ -199,7 +199,7 @@ export function FrameManager({ settings }: FrameManagerProps) {
       if (res.success) {
         setActiveFrameId(frameId);
         setFrames((prev) => prev.map((f) => ({ ...f, isActive: f.id === frameId })));
-        toast('Frame activated!', 'success');
+        toast('Frame activated', 'success');
       }
     } catch (err: unknown) {
       toast((err as Error).message, 'error');
@@ -222,7 +222,7 @@ export function FrameManager({ settings }: FrameManagerProps) {
   };
 
   const handleRemove = async (frameId: string) => {
-    if (!confirm('Are you sure you want to delete this frame?')) return;
+    if (!confirm('Delete this frame?')) return;
     setDeletingId(frameId);
     try {
       const res = await removeFrameAction(frameId);
@@ -263,7 +263,7 @@ export function FrameManager({ settings }: FrameManagerProps) {
                   f.id === frame.id ? { ...f, slots: finalSlots, width, height } : f
                 )
               );
-              toast('Slots updated successfully!', 'success');
+              toast('Slots updated', 'success');
             }
           } catch (err: unknown) {
             toast((err as Error).message, 'error');
@@ -278,132 +278,81 @@ export function FrameManager({ settings }: FrameManagerProps) {
   };
 
   return (
-    <div className="flex flex-col gap-8 pb-10">
+    <div className="flex flex-col gap-7 pb-10">
       <div>
-        <h2 className="text-2xl sm:text-3xl font-bold font-sans tracking-tight">Frames & Layouts</h2>
-        <p className="text-sm text-zinc-400 mt-1.5">
-          Each transparent PNG frame acts as an overlay. Cutout regions define photo slots for the camera.
+        <h1 className="ts-title text-2xl sm:text-3xl text-[#241712]">Frames</h1>
+        <p className="text-sm text-[#6b5b51] mt-1">
+          Upload transparent PNG overlays and set the photo slot boundaries.
         </p>
       </div>
 
-      {/* Built-in template selector */}
-      <div className="glass p-6 md:p-7 rounded-3xl border border-white/10 flex flex-col gap-4 shadow-lg">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-            Quick Start with Built-in Templates
-          </span>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-300 font-medium">
-            1-Click Setup
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            disabled={loadingTemplate !== null}
-            onClick={() => handleTemplateAdd('3-strip-dark')}
-            className="btn btn-secondary btn-sm py-2 px-4 text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
-          >
-            {loadingTemplate === '3-strip-dark' ? (
-              <>
-                <span className="w-3 h-3 rounded-full border-2 border-purple-400/30 border-t-purple-400 animate-spin inline-block" />
-                <span>Adding…</span>
-              </>
-            ) : (
-              '✨ Classic 3-Strip (Dark)'
-            )}
-          </button>
-          <button
-            type="button"
-            disabled={loadingTemplate !== null}
-            onClick={() => handleTemplateAdd('3-strip-white')}
-            className="btn btn-secondary btn-sm py-2 px-4 text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
-          >
-            {loadingTemplate === '3-strip-white' ? (
-              <>
-                <span className="w-3 h-3 rounded-full border-2 border-purple-400/30 border-t-purple-400 animate-spin inline-block" />
-                <span>Adding…</span>
-              </>
-            ) : (
-              '✨ Wedding 3-Strip (White)'
-            )}
-          </button>
-          <button
-            type="button"
-            disabled={loadingTemplate !== null}
-            onClick={() => handleTemplateAdd('4-strip-dark')}
-            className="btn btn-secondary btn-sm py-2 px-4 text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
-          >
-            {loadingTemplate === '4-strip-dark' ? (
-              <>
-                <span className="w-3 h-3 rounded-full border-2 border-purple-400/30 border-t-purple-400 animate-spin inline-block" />
-                <span>Adding…</span>
-              </>
-            ) : (
-              '✨ Neon 4-Strip'
-            )}
-          </button>
-          <button
-            type="button"
-            disabled={loadingTemplate !== null}
-            onClick={() => handleTemplateAdd('2x2-dark')}
-            className="btn btn-secondary btn-sm py-2 px-4 text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
-          >
-            {loadingTemplate === '2x2-dark' ? (
-              <>
-                <span className="w-3 h-3 rounded-full border-2 border-purple-400/30 border-t-purple-400 animate-spin inline-block" />
-                <span>Adding…</span>
-              </>
-            ) : (
-              '✨ Retro 2×2 Grid'
-            )}
-          </button>
+      {/* Quick Start Templates */}
+      <div className="surface-card p-5 sm:p-6 flex flex-col gap-3.5">
+        <div className="text-sm font-medium text-[#241712]">Quick templates</div>
+        <div className="flex flex-wrap gap-2.5">
+          {[
+            { id: '3-strip-dark' as const, label: 'Classic 3-strip (dark)' },
+            { id: '3-strip-white' as const, label: 'Wedding 3-strip (white)' },
+            { id: '4-strip-dark' as const, label: 'Neon 4-strip' },
+            { id: '2x2-dark' as const, label: 'Retro 2×2 grid' },
+          ].map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              disabled={loadingTemplate !== null}
+              onClick={() => handleTemplateAdd(tpl.id)}
+              className="btn btn-secondary btn-sm"
+            >
+              <PlusIcon className="w-3.5 h-3.5 text-[#e24a21]" />
+              <span>{loadingTemplate === tpl.id ? 'Adding…' : tpl.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Custom Upload Box */}
-      <div className="flex flex-col gap-2">
-        <label className="border-2 border-dashed border-white/20 hover:border-purple-400/50 rounded-3xl p-8 md:p-10 flex flex-col items-center justify-center gap-3 cursor-pointer transition-all bg-white/5 hover:bg-white/10 shadow-inner group">
-          <span className="text-4xl group-hover:scale-110 transition-transform">{uploading ? '⏳' : '🖼️'}</span>
-          <span className="font-semibold text-sm sm:text-base text-zinc-200">
-            {uploading ? 'Analyzing frame image…' : 'Click or drag transparent PNG frame here'}
-          </span>
-          <span className="text-xs text-zinc-400 text-center max-w-sm">
-            PNG with transparent cutouts recommended · Automatic slot detection with slot boundary editor
-          </span>
-          <input
-            type="file"
-            accept="image/png,image/*"
-            disabled={uploading}
-            onChange={handleFileUpload}
-            className="hidden"
-          />
-        </label>
-      </div>
+      {/* Upload Dropzone */}
+      <label className="rounded-3xl border-2 border-dashed border-[#d9ccb9] hover:border-[#e24a21] bg-[#f3ece0]/55 hover:bg-[#fdeee8]/40 p-8 sm:p-10 flex flex-col items-center justify-center gap-2.5 cursor-pointer transition-colors text-center">
+        <span className="w-11 h-11 rounded-2xl bg-white border border-[#e8dfd1] text-[#e24a21] flex items-center justify-center">
+          <UploadIcon className="w-5 h-5" />
+        </span>
+        <span className="text-sm sm:text-base font-medium text-[#241712]">
+          {uploading ? 'Analyzing frame…' : 'Upload transparent PNG frame'}
+        </span>
+        <span className="text-xs text-[#6b5b51] max-w-sm">
+          Transparent cutouts are detected automatically and can be adjusted in the slot editor.
+        </span>
+        <input
+          type="file"
+          accept="image/png,image/*"
+          disabled={uploading}
+          onChange={handleFileUpload}
+          className="hidden"
+        />
+      </label>
 
-      {/* Frame List */}
-      <div className="flex flex-col gap-4 mt-2">
-        <div className="flex items-center justify-between pb-2 border-b border-white/10">
+      {/* Uploaded Frames */}
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between pb-2.5 border-b border-[#e8dfd1]">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-              Uploaded Frames
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-zinc-300">
+            <h2 className="ts-title text-lg text-[#241712]">Library</h2>
+            <span className="px-2 py-0.5 rounded-full bg-[#f3ece0] text-xs font-medium text-[#6b5b51]">
               {frames.length}
             </span>
           </div>
           {activeFrameId && (
             <button
+              type="button"
               onClick={handleClearActive}
-              className="px-3 py-1 rounded-full text-xs font-medium text-red-300 bg-red-950/40 border border-red-500/30 hover:bg-red-900/50 transition-colors"
+              className="btn btn-danger btn-sm py-1.5 px-3 text-xs"
             >
-              ✕ Clear Active Frame
+              Clear active
             </button>
           )}
         </div>
 
         {frames.length === 0 ? (
-          <div className="p-12 text-center text-zinc-400 text-sm glass rounded-3xl border border-white/10">
-            No frames uploaded yet. Pick a built-in template above or upload a custom PNG.
+          <div className="surface-card p-12 text-center text-sm text-[#6b5b51] rounded-3xl">
+            No frames yet. Add a template above or upload a custom PNG.
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -416,13 +365,10 @@ export function FrameManager({ settings }: FrameManagerProps) {
               return (
                 <div
                   key={frame.id}
-                  className={`group relative rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition-all ${
-                    isActive
-                      ? 'border-purple-400 bg-purple-500/15 shadow-[0_0_24px_rgba(192,132,252,0.3)] ring-1 ring-purple-400/50'
-                      : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/8'
+                  className={`relative surface-card p-3.5 flex flex-col justify-between gap-3 transition-colors ${
+                    isActive ? 'border-[#e24a21] bg-[#fffdf9]' : 'hover:border-[#d2c2aa]'
                   } ${isDeleting ? 'opacity-50 pointer-events-none' : ''}`}
                 >
-                  {/* Delete button */}
                   <button
                     type="button"
                     disabled={isDeleting || isActivating}
@@ -430,18 +376,14 @@ export function FrameManager({ settings }: FrameManagerProps) {
                       e.stopPropagation();
                       handleRemove(frame.id);
                     }}
-                    className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-red-600/80 hover:bg-red-600 text-white text-xs flex items-center justify-center transition-all shadow z-10 disabled:opacity-50"
+                    className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white border border-[#e8dfd1] hover:bg-[#fdecec] hover:border-[#f7c6c2] hover:text-[#b92c22] text-[#6b5b51] flex items-center justify-center transition-colors z-10"
                     title="Delete frame"
+                    aria-label="Delete frame"
                   >
-                    {isDeleting ? (
-                      <span className="w-3 h-3 rounded-full border-2 border-white/30 border-t-white animate-spin inline-block" />
-                    ) : (
-                      '✕'
-                    )}
+                    <CloseIcon className="w-3.5 h-3.5" />
                   </button>
 
-                  {/* Frame image preview */}
-                  <div className="w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-black/70 flex items-center justify-center p-2 border border-white/10 shadow-inner">
+                  <div className="w-full h-48 rounded-xl overflow-hidden bg-[#1b1613] flex items-center justify-center p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={frame.dataUrl}
@@ -450,46 +392,39 @@ export function FrameManager({ settings }: FrameManagerProps) {
                     />
                   </div>
 
-                  {/* Frame details */}
-                  <div className="w-full text-center px-1">
-                    <div className="text-xs sm:text-sm font-semibold text-zinc-100 truncate" title={frame.name}>
+                  <div className="text-center px-1">
+                    <div className="text-sm font-medium text-[#241712] truncate" title={frame.name}>
                       {frame.name}
                     </div>
-                    <div className="text-[11px] text-zinc-400 mt-1">
-                      {slotCount ? `${slotCount} photo slot${slotCount > 1 ? 's' : ''}` : '⚠ No slots'}
+                    <div className="text-xs text-[#6b5b51] mt-0.5">
+                      {slotCount ? `${slotCount} photo ${slotCount === 1 ? 'slot' : 'slots'}` : 'No slots set'}
                     </div>
                   </div>
 
-                  {/* Actions */}
-                  <div className="w-full flex flex-col gap-2 mt-1">
+                  <div className="flex flex-col gap-2">
                     <button
                       type="button"
                       disabled={isDeleting || isActivating}
                       onClick={() => handleEditSlots(frame)}
-                      className="btn btn-secondary btn-sm w-full text-xs py-2 disabled:opacity-50"
+                      className="btn btn-secondary btn-sm w-full"
                     >
-                      ✎ Edit Slots
+                      <EditIcon className="w-3.5 h-3.5" />
+                      <span>Edit slots</span>
                     </button>
 
                     {isActive ? (
-                      <div className="w-full py-1.5 text-center rounded-xl bg-purple-500/20 border border-purple-400/40 text-[11px] font-bold text-purple-200">
-                        ✓ Active in Booth
+                      <div className="w-full py-1.5 text-center rounded-full bg-[#e7f5ee] border border-[#b9e2ce] text-xs font-medium text-[#146542] inline-flex items-center justify-center gap-1.5">
+                        <CheckIcon className="w-3.5 h-3.5" />
+                        <span>Active in booth</span>
                       </div>
                     ) : (
                       <button
                         type="button"
                         disabled={isDeleting || isActivating}
                         onClick={() => handleActivate(frame.id)}
-                        className="btn btn-primary btn-sm w-full text-xs py-2 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                        className="btn btn-primary btn-sm w-full"
                       >
-                        {isActivating ? (
-                          <>
-                            <span className="w-3 h-3 rounded-full border-2 border-white/30 border-t-white animate-spin inline-block" />
-                            <span>Activating…</span>
-                          </>
-                        ) : (
-                          'Activate Frame'
-                        )}
+                        {isActivating ? 'Activating…' : 'Set active'}
                       </button>
                     )}
                   </div>
@@ -500,21 +435,22 @@ export function FrameManager({ settings }: FrameManagerProps) {
         )}
       </div>
 
-      {/* 2R vs 4R Frame Size Selection Modal */}
+      {/* Confirm Frame Size Modal */}
       {pendingUpload && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-card max-w-md w-full p-6 rounded-3xl border border-white/10 flex flex-col gap-5 shadow-2xl">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">📐</span>
-              <div>
-                <h3 className="text-lg font-bold">Confirm Frame Size</h3>
-                <p className="text-xs text-zinc-400">
-                  Select standard print format for &quot;{pendingUpload.fileName}&quot;
-                </p>
-              </div>
+        <div className="fixed inset-0 z-50 bg-[#241712]/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="surface-card max-w-md w-full p-6 rounded-3xl flex flex-col gap-5 shadow-[0_24px_64px_-12px_rgba(36,23,18,0.28)]"
+          >
+            <div>
+              <h2 className="ts-title text-xl text-[#241712]">Confirm frame size</h2>
+              <p className="text-sm text-[#6b5b51] mt-1">
+                Choose print format for &quot;{pendingUpload.fileName}&quot;.
+              </p>
             </div>
 
-            <div className="flex items-center justify-center p-2 rounded-2xl bg-black/60 border border-white/10 max-h-40 overflow-hidden">
+            <div className="flex items-center justify-center p-2.5 rounded-2xl bg-[#1b1613] max-h-40 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={pendingUpload.dataUrl}
@@ -523,52 +459,52 @@ export function FrameManager({ settings }: FrameManagerProps) {
               />
             </div>
 
-            <div className="text-xs text-zinc-300">
-              Original Resolution: <span className="font-semibold text-purple-300">{pendingUpload.width} × {pendingUpload.height} px</span> (No distortion)
+            <div className="text-xs text-[#6b5b51]">
+              Resolution: <span className="font-medium text-[#241712]">{pendingUpload.width} × {pendingUpload.height} px</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setPendingUpload((prev) => prev ? { ...prev, format: '2R' } : null)}
-                className={`p-3.5 rounded-2xl border text-left flex flex-col gap-1 transition-all ${
+                onClick={() => setPendingUpload((prev) => (prev ? { ...prev, format: '2R' } : null))}
+                className={`p-3.5 rounded-2xl border text-left flex flex-col gap-0.5 transition-colors ${
                   pendingUpload.format === '2R'
-                    ? 'border-purple-400 bg-purple-500/20 shadow-md ring-1 ring-purple-400'
-                    : 'border-white/10 bg-white/5 hover:border-white/20'
+                    ? 'border-[#e24a21] bg-[#fdeee8]'
+                    : 'border-[#e8dfd1] bg-[#faf6ee] hover:border-[#d2c2aa]'
                 }`}
               >
-                <span className="font-bold text-sm text-white">2R Photostrip</span>
-                <span className="text-[11px] text-zinc-400">2&quot; × 6&quot; Vertical Strip (1:3 aspect)</span>
+                <span className="font-medium text-sm text-[#241712]">2R photostrip</span>
+                <span className="text-xs text-[#6b5b51]">2&quot; × 6&quot; vertical strip</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setPendingUpload((prev) => prev ? { ...prev, format: '4R' } : null)}
-                className={`p-3.5 rounded-2xl border text-left flex flex-col gap-1 transition-all ${
+                onClick={() => setPendingUpload((prev) => (prev ? { ...prev, format: '4R' } : null))}
+                className={`p-3.5 rounded-2xl border text-left flex flex-col gap-0.5 transition-colors ${
                   pendingUpload.format === '4R'
-                    ? 'border-purple-400 bg-purple-500/20 shadow-md ring-1 ring-purple-400'
-                    : 'border-white/10 bg-white/5 hover:border-white/20'
+                    ? 'border-[#e24a21] bg-[#fdeee8]'
+                    : 'border-[#e8dfd1] bg-[#faf6ee] hover:border-[#d2c2aa]'
                 }`}
               >
-                <span className="font-bold text-sm text-white">4R Postcard</span>
-                <span className="text-[11px] text-zinc-400">4&quot; × 6&quot; Photo Card (2:3 aspect)</span>
+                <span className="font-medium text-sm text-[#241712]">4R postcard</span>
+                <span className="text-xs text-[#6b5b51]">4&quot; × 6&quot; photo card</span>
               </button>
             </div>
 
-            <div className="flex gap-3 mt-2">
-              <button
-                type="button"
-                onClick={handleConfirmUpload}
-                className="btn btn-primary btn-sm flex-1 text-xs py-2.5"
-              >
-                Continue to Slot Editor
-              </button>
+            <div className="flex gap-2.5 justify-end pt-2 border-t border-[#efe7db]">
               <button
                 type="button"
                 onClick={() => setPendingUpload(null)}
-                className="btn btn-secondary btn-sm px-4 text-xs"
+                className="btn btn-secondary btn-sm"
               >
                 Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmUpload}
+                className="btn btn-primary btn-sm px-5"
+              >
+                Open slot editor
               </button>
             </div>
           </div>

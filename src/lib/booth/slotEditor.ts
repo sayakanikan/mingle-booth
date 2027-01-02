@@ -5,17 +5,17 @@ const BADGE_R = 14;
 const MIN_DRAW = 30;
 
 const CLR = {
-  fill: 'rgba(56,189,248,0.15)',
-  stroke: '#38bdf8',
-  fillSel: 'rgba(192,132,252,0.25)',
-  strokeSel: '#c084fc',
-  badge: '#38bdf8',
-  badgeSel: '#c084fc',
+  fill: 'rgba(233,162,59,0.16)',
+  stroke: '#e9a23b',
+  fillSel: 'rgba(226,74,33,0.24)',
+  strokeSel: '#e24a21',
+  badge: '#241712',
+  badgeSel: '#e24a21',
   handle: '#ffffff',
-  hstroke: '#c084fc',
-  rubber: 'rgba(192,132,252,0.18)',
-  rubLine: '#c084fc',
-  drag: 'rgba(192,132,252,0.5)',
+  hstroke: '#e24a21',
+  rubber: 'rgba(226,74,33,0.18)',
+  rubLine: '#e24a21',
+  drag: 'rgba(226,74,33,0.45)',
 };
 
 export interface SlotEditorOptions {
@@ -43,15 +43,14 @@ export function createSlotEditor({
     <div class="se-modal">
       <div class="se-header">
         <div class="se-header-left">
-          <span class="se-icon">🖼️</span>
           <div>
-            <div class="se-title">Configure Frame</div>
+            <div class="se-title">Configure frame slots</div>
             <div class="se-subtitle">${frameName}</div>
           </div>
         </div>
         <div class="se-header-right">
           <span class="se-hint">Click to select · Drag to move · Drag corner to resize · Drag badge to reorder</span>
-          <button class="se-close" id="se-x">✕</button>
+          <button class="se-close" id="se-x" aria-label="Close">×</button>
         </div>
       </div>
       <div class="se-body">

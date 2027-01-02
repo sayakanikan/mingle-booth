@@ -7,6 +7,16 @@ import { deleteSessionAction, clearSessionsAction, enqueuePrintJobAction } from 
 import { updateEventAction } from '@/actions/events';
 import { regenerateSessionMedia, RegenerateEventConfig } from '@/lib/booth/regenerate';
 import { useToast } from '@/components/ui/Toast';
+import {
+  ArrowLeftIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  ImageIcon,
+  PrinterIcon,
+  RefreshIcon,
+  TrashIcon,
+} from '@/components/ui/Icons';
 
 interface GalleryGridProps {
   initialSessions: SessionData[];
@@ -45,7 +55,7 @@ export function GalleryGrid({
     try {
       const res = await enqueuePrintJobAction({ sessionId: session.id, copies: 1 });
       if (res.success) {
-        toast(`Print job queued (${res.paperFormat ?? '4R'} on 4R paper)!`, 'success');
+        toast(`Print job queued (${res.paperFormat ?? '4R'} on 4R paper)`, 'success');
       } else {
         toast('Failed to queue print: ' + (res.error || 'Unknown error'), 'error');
       }
@@ -79,7 +89,7 @@ export function GalleryGrid({
               : s
           )
         );
-        toast('Photo strip and GIF regenerated with high quality!', 'success');
+        toast('Strip and GIF regenerated', 'success');
       } else {
         toast('Failed to regenerate: ' + (res.error || 'Unknown error'), 'error');
       }
@@ -99,7 +109,7 @@ export function GalleryGrid({
     for (let i = 0; i < sessions.length; i++) {
       const s = sessions[i];
       setRegeneratingId(s.id);
-      setRegenerateProgress(`[${i + 1}/${sessions.length}] Regenerating photos…`);
+      setRegenerateProgress(`[${i + 1}/${sessions.length}] Regenerating…`);
       try {
         const res = await regenerateSessionMedia(
           s,
@@ -131,7 +141,7 @@ export function GalleryGrid({
     setRegenerateProgress('');
     setRegeneratingAll(false);
     toast(
-      `Regenerated ${successCount} of ${sessions.length} photo sessions!`,
+      `Regenerated ${successCount} of ${sessions.length} sessions`,
       successCount === sessions.length ? 'success' : 'info'
     );
   };
@@ -143,9 +153,9 @@ export function GalleryGrid({
       if (res.success) {
         setSessions((prev) => prev.filter((s) => s.id !== sessionId));
         setSessionToDelete(null);
-        toast('Photo strip and all assets deleted successfully', 'success');
+        toast('Session deleted', 'success');
       } else {
-        toast('Error deleting photo strip: ' + res.error, 'error');
+        toast('Error deleting session: ' + res.error, 'error');
       }
     } catch (err: unknown) {
       toast((err as Error).message, 'error');
@@ -161,7 +171,7 @@ export function GalleryGrid({
       if (res.success) {
         setSessions([]);
         setShowClearConfirm(false);
-        toast('All photos cleared for this event', 'info');
+        toast('All sessions cleared', 'info');
       } else {
         toast('Error: ' + res.error, 'error');
       }
@@ -181,9 +191,7 @@ export function GalleryGrid({
       if (res.success) {
         setSaveToLocalGallery(nextVal);
         toast(
-          nextVal
-            ? 'Auto-save to local gallery enabled'
-            : 'Auto-save to local gallery disabled',
+          nextVal ? 'Local gallery backup enabled' : 'Local gallery backup disabled',
           'success'
         );
       } else {
@@ -197,42 +205,41 @@ export function GalleryGrid({
   };
 
   return (
-    <div className="flex flex-col gap-8 pb-10">
-      {/* Back button if in event detail */}
+    <div className="flex flex-col gap-6 pb-10">
       {eventId && (
         <div>
           <Link
             href="/admin/events"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-purple-300 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-[#6b5b51] hover:text-[#241712] transition-colors"
           >
-            <span>←</span>
-            <span>Back to All Events</span>
+            <ArrowLeftIcon className="w-4 h-4" />
+            <span>All events</span>
           </Link>
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ts-switchboard-head">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold font-sans tracking-tight">
-            {eventName ? `${eventName} — Gallery` : 'Photo Session Gallery'}
-          </h2>
-          <p className="text-sm text-zinc-400 mt-1.5">
+          <h1 className="font-fun font-semibold text-3xl sm:text-4xl text-[#241712] tracking-tight">
+            {eventName || 'Gallery'}
+          </h1>
+          <p className="font-fun text-sm sm:text-base text-[#6b5b51] mt-1">
             {eventSubtitle
-              ? `${eventSubtitle} · Browse, download, or delete captured photo strips.`
-              : 'Browse, download, or delete captured photo strips in real time.'}
+              ? `${eventSubtitle} · ${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`
+              : `${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+        <div className="flex items-center gap-2 flex-wrap">
           {eventId && (
             <a
               href={`/e/${eventId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-secondary btn-sm w-9 h-9 flex items-center justify-center hover:border-purple-400"
-              title="Open public event gallery"
+              className="btn btn-secondary btn-sm"
             >
-              🌐
+              <ExternalLinkIcon className="w-4 h-4" />
+              <span>Public gallery</span>
             </a>
           )}
 
@@ -242,56 +249,56 @@ export function GalleryGrid({
                 type="button"
                 disabled={regeneratingId !== null || regeneratingAll || clearingAll || deletingId !== null}
                 onClick={executeRegenerateAll}
-                className="btn btn-secondary btn-sm w-9 h-9 flex items-center justify-center hover:border-purple-400 disabled:opacity-50"
-                title={regeneratingAll ? 'Regenerating all…' : 'Regenerate all strips & GIFs from raw photos'}
+                className="btn btn-secondary btn-sm"
+                title="Regenerate all strips and GIFs from raw photos"
               >
-                🔄
+                <RefreshIcon className="w-4 h-4" />
+                <span>{regeneratingAll ? 'Working…' : 'Regenerate all'}</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => setShowClearConfirm(true)}
                 disabled={clearingAll || deletingId !== null || regeneratingId !== null || regeneratingAll}
-                className="btn btn-danger btn-sm w-9 h-9 flex items-center justify-center disabled:opacity-50"
-                title={`Clear all ${sessions.length} photo sessions`}
+                className="btn btn-danger btn-icon"
+                title={`Clear all ${sessions.length} sessions`}
+                aria-label="Clear all sessions"
               >
-                🗑️
+                <TrashIcon className="w-4 h-4" />
               </button>
             </>
           )}
         </div>
       </div>
 
-      {/* Auto-Save to Local Gallery Setting Card */}
+      {/* Auto-save Toggle */}
       {eventId && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 rounded-2xl glass border border-white/10 gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#e24a21]/20 border border-[#e24a21]/30 flex items-center justify-center text-xl shrink-0">
-              💾
+        <div className="surface-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-[#241712]">Auto-save to local gallery</span>
+              {saveToLocalGallery && (
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#e7f5ee] text-[#146542] border border-[#b9e2ce]">
+                  On
+                </span>
+              )}
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-white">Auto-save to Local Gallery</span>
-                {saveToLocalGallery && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    Active
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-zinc-400 mt-0.5">
-                Automatically saves photo strip, animated GIF, and all original photo shots to the local <code className="text-zinc-300 font-mono">./gallery/</code> folder on this computer when photos are taken.
-              </p>
-            </div>
+            <p className="text-xs text-[#6b5b51] mt-0.5">
+              Saves photo strip, animated GIF, and raw photos to <code className="font-mono text-[#241712]">./gallery/</code>.
+            </p>
           </div>
           <button
             type="button"
+            role="switch"
+            aria-checked={saveToLocalGallery}
             disabled={updatingSaveSetting}
             onClick={handleToggleSaveToLocal}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 self-start sm:self-auto ${
-              saveToLocalGallery ? 'bg-[#e24a21]' : 'bg-white/20'
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 disabled:opacity-50 ${
+              saveToLocalGallery ? 'bg-[#e24a21]' : 'bg-[#d9ccb9]'
             }`}
           >
             <span
-              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
                 saveToLocalGallery ? 'translate-x-5' : 'translate-x-0'
               }`}
             />
@@ -300,15 +307,11 @@ export function GalleryGrid({
       )}
 
       {sessions.length === 0 ? (
-        <div className="p-14 text-center text-zinc-400 text-sm glass rounded-3xl border border-white/10 flex flex-col items-center gap-3">
-          <span className="text-3xl">📷</span>
-          <span>No photo sessions captured yet for this event.</span>
-          <Link
-            href="/"
-            className="btn btn-primary btn-sm text-xs mt-2"
-          >
-            Launch Photo Booth
-          </Link>
+        <div className="surface-card p-14 text-center flex flex-col items-center gap-3 rounded-3xl">
+          <span className="w-12 h-12 rounded-2xl bg-[#f3ece0] text-[#6b5b51] flex items-center justify-center">
+            <ImageIcon className="w-6 h-6" />
+          </span>
+          <span className="text-sm text-[#6b5b51]">No photo sessions captured yet for this event.</span>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -325,40 +328,36 @@ export function GalleryGrid({
             return (
               <div
                 key={s.id}
-                className={`group relative rounded-2xl glass p-4 flex flex-col justify-between gap-3 border transition-all shadow-lg overflow-hidden ${
+                className={`relative surface-card p-3.5 flex flex-col justify-between gap-3 overflow-hidden transition-colors ${
                   isDeleting
-                    ? 'border-red-500/50 opacity-80'
+                    ? 'border-[#f7c6c2]'
                     : isRegenerating
-                    ? 'border-purple-500/60 ring-2 ring-purple-500/30'
-                    : 'border-white/10 hover:border-white/25'
+                    ? 'border-[#e24a21]'
+                    : 'hover:border-[#d2c2aa]'
                 }`}
               >
-                {/* Deleting Loading Overlay */}
                 {isDeleting && (
-                  <div className="absolute inset-0 z-20 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2">
-                    <div className="w-8 h-8 rounded-full border-2 border-red-500/30 border-t-red-400 animate-spin" />
-                    <span className="text-xs font-semibold text-red-200">Deleting Photo…</span>
-                    <span className="text-[10px] text-zinc-400">Removing from cloud storage</span>
+                  <div className="absolute inset-0 z-20 bg-[#faf6ee]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2">
+                    <div className="w-7 h-7 rounded-full border-2 border-[#e8dfd1] border-t-[#d63d32] animate-spin" />
+                    <span className="text-xs font-medium text-[#241712]">Deleting…</span>
                   </div>
                 )}
 
-                {/* Regenerating Loading Overlay */}
                 {isRegenerating && (
-                  <div className="absolute inset-0 z-20 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full border-2 border-purple-500/30 border-t-purple-400 animate-spin" />
-                    <span className="text-xs font-semibold text-purple-200">Regenerating Media…</span>
-                    <span className="text-[10px] text-zinc-300 max-w-[200px] leading-tight">
-                      {regenerateProgress || 'Recomposing strip & GIF in high quality'}
+                  <div className="absolute inset-0 z-20 bg-[#faf6ee]/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2">
+                    <div className="w-7 h-7 rounded-full border-2 border-[#e8dfd1] border-t-[#e24a21] animate-spin" />
+                    <span className="text-xs font-medium text-[#241712]">Regenerating…</span>
+                    <span className="text-[11px] text-[#6b5b51] max-w-[180px] leading-tight">
+                      {regenerateProgress || 'Recomposing strip and GIF'}
                     </span>
                   </div>
                 )}
 
-                {/* Strip thumbnail */}
                 <a
                   href={`/s/${s.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-black/80 flex items-center justify-center p-2 border border-white/10 shadow-inner hover:scale-[1.02] transition-transform"
+                  className="w-full h-48 rounded-xl overflow-hidden bg-[#1b1613] flex items-center justify-center p-2"
                   title="Open guest viewer"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -370,61 +369,64 @@ export function GalleryGrid({
                   />
                 </a>
 
-                {/* Details */}
-                <div className="w-full text-center px-1">
-                  <div className="text-xs font-semibold text-zinc-200">{formattedDate}</div>
-                  <div className="text-[11px] text-zinc-400 mt-1">
+                <div className="text-center px-1">
+                  <div className="text-xs font-medium text-[#241712]">{formattedDate}</div>
+                  <div className="text-[11px] text-[#6b5b51] mt-0.5">
                     {s.photoCount} shots · {s.layout}
                   </div>
                 </div>
 
-                {/* Action row: View, Download, Regenerate, Delete */}
-                <div className="flex gap-2 w-full mt-1 items-center">
+                <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-[#efe7db]">
                   <a
                     href={`/s/${s.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-secondary btn-sm flex-1 h-9 flex items-center justify-center text-xs font-medium"
+                    className="btn btn-secondary btn-icon flex-1"
                     title="Open guest viewer"
+                    aria-label="Open guest viewer"
                   >
-                    👁️
+                    <EyeIcon className="w-4 h-4" />
                   </a>
                   <a
                     href={s.stripUrl}
                     download={`session-${s.id}.jpg`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-primary btn-sm w-9 h-9 flex items-center justify-center text-xs"
-                    title="Download photo strip"
+                    className="btn btn-primary btn-icon"
+                    title="Download strip"
+                    aria-label="Download strip"
                   >
-                    ⬇
+                    <DownloadIcon className="w-4 h-4" />
                   </a>
                   <button
                     type="button"
                     disabled={!printEnabled || isDeleting || isRegenerating || printingId === s.id || deletingId !== null}
                     onClick={() => executePrintSession(s)}
-                    className="btn btn-secondary btn-sm w-9 h-9 flex items-center justify-center hover:border-amber-400 hover:text-amber-200 transition-colors disabled:opacity-50"
-                    title={!printEnabled ? 'Printing is disabled for this event' : 'Send to print queue (4R)'}
+                    className="btn btn-secondary btn-icon"
+                    title={!printEnabled ? 'Printing is disabled for this event' : 'Print strip (4R)'}
+                    aria-label={!printEnabled ? 'Printing is disabled for this event' : 'Print strip'}
                   >
-                    {printingId === s.id ? '⏳' : '🖨️'}
+                    <PrinterIcon className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     disabled={isDeleting || isRegenerating || regeneratingAll || deletingId !== null}
                     onClick={() => executeRegenerateSession(s)}
-                    className="btn btn-secondary btn-sm w-9 h-9 flex items-center justify-center hover:border-purple-400 hover:text-purple-200 transition-colors disabled:opacity-50"
-                    title="Regenerate photo strip & GIF from raw photos"
+                    className="btn btn-secondary btn-icon"
+                    title="Regenerate strip and GIF"
+                    aria-label="Regenerate strip and GIF"
                   >
-                    🔄
+                    <RefreshIcon className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     disabled={isDeleting || isRegenerating || deletingId !== null}
                     onClick={() => setSessionToDelete(s)}
-                    className="btn btn-danger btn-sm w-9 h-9 flex items-center justify-center transition-colors disabled:opacity-50"
-                    title="Delete this session"
+                    className="btn btn-danger btn-icon"
+                    title="Delete session"
+                    aria-label="Delete session"
                   >
-                    🗑️
+                    <TrashIcon className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -433,32 +435,33 @@ export function GalleryGrid({
         </div>
       )}
 
-      {/* Modal: Confirm Single Delete */}
+      {/* Confirm Single Delete */}
       {sessionToDelete && (
         <div
           onClick={() => !deletingId && setSessionToDelete(null)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-[#241712]/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
+            role="dialog"
+            aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="glass-card max-w-sm w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-4 border border-red-500/30 shadow-2xl text-center"
+            className="surface-card max-w-sm w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-4 text-center shadow-[0_24px_64px_-12px_rgba(36,23,18,0.28)]"
           >
-            <div className="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-2xl mx-auto">
-              🗑️
+            <div className="w-11 h-11 rounded-2xl bg-[#fdecec] text-[#b92c22] flex items-center justify-center mx-auto">
+              <TrashIcon className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Delete Photo Strip?</h3>
-              <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                This will delete this photostrip, animated GIF, and all original photo shots from cloud storage. This cannot be undone.
+              <h2 className="ts-title text-lg text-[#241712]">Delete this session?</h2>
+              <p className="text-sm text-[#6b5b51] mt-1.5 leading-relaxed">
+                This removes the strip, GIF, and raw photos from cloud storage.
               </p>
             </div>
-
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex items-center justify-center gap-2.5 pt-2">
               <button
                 type="button"
                 disabled={deletingId !== null}
                 onClick={() => setSessionToDelete(null)}
-                className="btn btn-secondary btn-sm text-xs px-4 py-2 disabled:opacity-50"
+                className="btn btn-secondary btn-sm"
               >
                 Cancel
               </button>
@@ -466,48 +469,42 @@ export function GalleryGrid({
                 type="button"
                 disabled={deletingId !== null}
                 onClick={() => executeDelete(sessionToDelete.id)}
-                className="btn btn-danger btn-sm text-xs px-5 py-2 shadow-lg flex items-center gap-1.5 disabled:opacity-50"
+                className="btn btn-danger btn-sm px-5"
               >
-                {deletingId === sessionToDelete.id ? (
-                  <>
-                    <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin inline-block" />
-                    <span>Deleting…</span>
-                  </>
-                ) : (
-                  'Yes, Delete'
-                )}
+                {deletingId === sessionToDelete.id ? 'Deleting…' : 'Delete session'}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal: Confirm Clear All */}
+      {/* Confirm Clear All */}
       {showClearConfirm && (
         <div
           onClick={() => !clearingAll && setShowClearConfirm(false)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-[#241712]/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
+            role="dialog"
+            aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="glass-card max-w-md w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-4 border border-red-500/40 shadow-2xl text-center"
+            className="surface-card max-w-md w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-4 text-center shadow-[0_24px_64px_-12px_rgba(36,23,18,0.28)]"
           >
-            <div className="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-2xl mx-auto">
-              ⚠️
+            <div className="w-11 h-11 rounded-2xl bg-[#fdecec] text-[#b92c22] flex items-center justify-center mx-auto">
+              <TrashIcon className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Clear All Event Photos?</h3>
-              <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                Are you sure you want to delete ALL {sessions.length} photo sessions for this event? All strips, GIFs, and images will be permanently removed.
+              <h2 className="ts-title text-lg text-[#241712]">Clear all event photos?</h2>
+              <p className="text-sm text-[#6b5b51] mt-1.5 leading-relaxed">
+                This permanently removes all {sessions.length} photo sessions for this event.
               </p>
             </div>
-
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex items-center justify-center gap-2.5 pt-2">
               <button
                 type="button"
                 disabled={clearingAll}
                 onClick={() => setShowClearConfirm(false)}
-                className="btn btn-secondary btn-sm text-xs px-4 py-2 disabled:opacity-50"
+                className="btn btn-secondary btn-sm"
               >
                 Cancel
               </button>
@@ -515,16 +512,9 @@ export function GalleryGrid({
                 type="button"
                 disabled={clearingAll}
                 onClick={executeClearAll}
-                className="btn btn-danger btn-sm text-xs px-5 py-2 shadow-lg flex items-center gap-1.5 disabled:opacity-50"
+                className="btn btn-danger btn-sm px-5"
               >
-                {clearingAll ? (
-                  <>
-                    <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin inline-block" />
-                    <span>Clearing All…</span>
-                  </>
-                ) : (
-                  'Yes, Clear Everything'
-                )}
+                {clearingAll ? 'Clearing…' : 'Clear all'}
               </button>
             </div>
           </div>

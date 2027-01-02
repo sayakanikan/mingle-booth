@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useToast } from '@/components/ui/Toast';
 import { drawQRCode } from '@/lib/booth/qr';
+import { DownloadIcon, ShareIcon, PrinterIcon, ImageIcon, FilmIcon } from '@/components/ui/Icons';
 
 interface SessionViewerProps {
   title?: string;
@@ -22,7 +22,6 @@ export function SessionViewer({
   stripUrl,
   gifUrl,
   originalUrls = [],
-  eventId,
   printCode,
   printLimit = null,
   printsUsed = 0,
@@ -37,7 +36,7 @@ export function SessionViewer({
   useEffect(() => {
     if (printCode && !limitReached && printQrRef.current) {
       drawQRCode(printQrRef.current, printCode, {
-        width: 260,
+        width: 240,
         darkColor: '#000000',
         lightColor: '#ffffff',
         margin: 2,
@@ -58,7 +57,7 @@ export function SessionViewer({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(blobUrl);
-      toast('Download started!', 'success');
+      toast('Download started', 'success');
     } catch {
       window.open(url, '_blank');
     } finally {
@@ -74,7 +73,7 @@ export function SessionViewer({
       try {
         await navigator.share({
           title,
-          text: `Check out our photobooth photos from ${title}!`,
+          text: `Our photos from ${title}`,
           url,
         });
       } catch {
@@ -82,149 +81,169 @@ export function SessionViewer({
       }
     } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(url);
-      toast('Link copied to clipboard!', 'success');
+      toast('Link copied', 'success');
     }
   };
 
   const hasPhotos = !!stripUrl || !!gifUrl || originalUrls.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#14100e] text-[#faf6ee] flex flex-col items-center py-6 px-3 sm:px-6 font-sans overflow-x-hidden">
-      {/* Header with Kala Kini Branding */}
-      <div className="flex flex-col items-center text-center gap-2 max-w-md w-full mb-6">
+    <div className="min-h-screen public-dark-bg text-[#faf6ee] flex flex-col items-center py-8 sm:py-12 px-4 sm:px-6 overflow-x-hidden">
+      {/* Header */}
+      <header className="flex flex-col items-center text-center max-w-lg w-full mb-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/mingle-booth-logo.png"
           alt="Mingle Booth by Kala Kini"
-          className="w-36 sm:w-44 h-auto object-contain drop-shadow-[0_4px_20px_rgba(226,74,33,0.3)]"
+          className="w-32 sm:w-36 h-auto object-contain mb-3"
         />
-        <h1 className="text-xl sm:text-2xl font-bold font-display text-[#faf6ee] mt-1">
+        <h1 className="font-fun font-semibold tracking-tight text-3xl sm:text-4xl text-[#faf6ee]">
           {title}
         </h1>
-        <p className="text-xs text-[#c8beb7] tracking-wider uppercase font-medium">
-          Your photo session memories
+        <p className="font-fun font-normal text-sm sm:text-base text-[#cbbdb3] mt-1">
+          Your photo session
         </p>
-      </div>
+      </header>
 
+      {/* Print Ticket Card */}
       {printCode && (
-        <div className="w-full max-w-sm glass rounded-3xl border border-[#e24a21]/35 ring-1 ring-[#e24a21]/20 p-5 sm:p-6 mb-6 flex flex-col items-center text-center gap-3 shadow-2xl">
-          <h2 className="text-base sm:text-lg font-bold text-[#faf6ee]">
-            🖨️ Get Your Print
-          </h2>
-          {limitReached ? (
-            <p className="text-xs sm:text-sm text-[#c8beb7] leading-relaxed">
-              Print limit reached for this session. Please ask our staff for help.
-            </p>
-          ) : (
-            <>
-              <div className="bg-white p-3 rounded-2xl shadow-lg">
-                <canvas
-                  ref={printQrRef}
-                  width={260}
-                  height={260}
-                  className="w-52 h-52 sm:w-56 sm:h-56 block"
-                />
-              </div>
-              <p className="text-xs sm:text-sm text-[#faf6ee]/90 font-medium leading-relaxed">
-                Show this QR code to the camera at the Printing Station
+        <section className="w-full max-w-sm bg-[#fffdf9] text-[#241712] border border-[#e8dfd1] rounded-3xl overflow-hidden mb-8 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.55)]">
+          <div className="px-6 pt-5 pb-4 flex items-center justify-center gap-2">
+            <span className="w-8 h-8 rounded-full bg-[#fdeee8] text-[#e24a21] flex items-center justify-center">
+              <PrinterIcon className="w-4 h-4" />
+            </span>
+            <h2 className="ts-title text-lg text-[#241712]">Get your print</h2>
+          </div>
+
+          <div className="border-t border-dashed border-[#dfd3c0] mx-5" />
+
+          <div className="p-6 flex flex-col items-center text-center gap-3">
+            {limitReached ? (
+              <p className="text-sm text-[#6b5b51] leading-relaxed">
+                Print limit reached for this session. Ask staff for help.
               </p>
-              <p className="text-[11px] text-[#c8beb7]">
-                Tip: turn your screen brightness up
-              </p>
-              {printsLeft != null && (
-                <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#e24a21]/20 text-[#fdeee9] border border-[#e24a21]/30">
-                  {printsLeft} {printsLeft === 1 ? 'print' : 'prints'} left
-                </span>
-              )}
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                <div className="bg-white p-2.5 rounded-2xl border border-[#e8dfd1]">
+                  <canvas
+                    ref={printQrRef}
+                    width={240}
+                    height={240}
+                    className="w-48 h-48 sm:w-52 sm:h-52 block"
+                  />
+                </div>
+                <p className="text-sm text-[#241712] font-medium leading-snug max-w-[240px]">
+                  Show this code to the Printing Station camera
+                </p>
+                <p className="text-xs text-[#6b5b51]">
+                  Turn screen brightness up
+                </p>
+                {printsLeft != null && (
+                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#fdeee8] text-[#c93b15] border border-[#f5c7b6]">
+                    {printsLeft} {printsLeft === 1 ? 'print' : 'prints'} left
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+        </section>
       )}
 
       {!hasPhotos && (
-        <div className="my-auto text-center p-8 glass rounded-3xl max-w-sm mt-8 border border-white/10">
-          <p className="text-[#c8beb7] text-sm">
-            No photos found in this session yet. Visit the booth to take some photos!
+        <div className="my-auto text-center p-10 public-card rounded-3xl max-w-sm mt-4 flex flex-col items-center gap-3">
+          <span className="w-11 h-11 rounded-2xl bg-[#faf6ee]/10 text-[#cbbdb3] flex items-center justify-center">
+            <ImageIcon className="w-5 h-5" />
+          </span>
+          <p className="text-sm text-[#cbbdb3]">
+            No photos found in this session yet.
           </p>
         </div>
       )}
 
       {hasPhotos && (
-        <div className="w-full max-w-4xl flex flex-col md:flex-row items-center md:items-start justify-center gap-6">
-          {/* Column 1: Photo Strip */}
+        <main className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 items-start gap-6 sm:gap-8">
+          {/* Photo Strip */}
           {stripUrl && (
-            <div className="w-full max-w-sm flex flex-col items-center gap-3">
-              <span className="text-xs uppercase tracking-wider text-[#faf6ee] font-semibold self-start sm:self-center flex items-center gap-1.5">
-                🎞️ Photo Strip
-              </span>
-              <div className="w-full rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-black flex items-center justify-center p-1.5 ring-1 ring-[#e24a21]/20">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={stripUrl}
-                  alt="Photo Strip"
-                  className="w-full h-auto max-h-[70vh] object-contain rounded-xl block"
-                />
+            <section className="md:col-span-5 flex flex-col gap-3">
+              <div className="flex items-center gap-2 text-sm font-medium text-[#faf6ee] px-1">
+                <ImageIcon className="w-4 h-4 text-[#f17b54]" />
+                <span>Photo strip</span>
+              </div>
+              <div className="public-card p-3 rounded-3xl">
+                <div className="w-full rounded-2xl overflow-hidden bg-[#110c0a] flex items-center justify-center p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={stripUrl}
+                    alt="Photo strip"
+                    className="w-full h-auto max-h-[68vh] object-contain rounded-xl block"
+                  />
+                </div>
               </div>
               <div className="flex gap-2.5 w-full">
                 <button
                   type="button"
                   disabled={downloadingUrl === stripUrl}
-                  onClick={() => downloadAsset(stripUrl, `photo-strip.jpg`)}
-                  className="btn btn-primary btn-sm flex-1 text-center text-xs py-2.5 font-semibold"
+                  onClick={() => downloadAsset(stripUrl, 'photo-strip.jpg')}
+                  className="btn btn-primary btn-sm flex-1 py-2.5"
                 >
-                  {downloadingUrl === stripUrl ? '⏳ Downloading…' : '⬇ Download Strip'}
+                  <DownloadIcon className="w-4 h-4" />
+                  <span>{downloadingUrl === stripUrl ? 'Downloading…' : 'Download strip'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleShare(stripUrl)}
-                  className="btn btn-secondary btn-sm px-4 text-xs font-semibold"
+                  className="btn public-btn-secondary btn-sm px-4"
                 >
-                  ↗ Share
+                  <ShareIcon className="w-4 h-4" />
+                  <span>Share</span>
                 </button>
               </div>
-            </div>
+            </section>
           )}
 
-          {/* Column 2: Animated GIF & Single Photos */}
-          <div className="w-full max-w-md flex flex-col gap-6">
-            {/* Animated GIF Card */}
+          {/* GIF & Individual Photos */}
+          <div className={`${stripUrl ? 'md:col-span-7' : 'md:col-span-12 max-w-xl mx-auto w-full'} flex flex-col gap-8`}>
             {gifUrl && (
-              <div className="w-full flex flex-col gap-2.5">
-                <span className="text-xs uppercase tracking-wider text-[#faf6ee] font-semibold flex items-center gap-1.5">
-                  🎬 Animated GIF
-                </span>
-                <div className="w-full rounded-2xl overflow-hidden shadow-xl border border-white/15 bg-black flex items-center justify-center p-1.5 ring-1 ring-[#f17b54]/20">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={gifUrl}
-                    alt="Animated GIF"
-                    className="w-full h-auto max-h-[40vh] object-contain rounded-xl block"
-                  />
+              <section className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-[#faf6ee] px-1">
+                  <FilmIcon className="w-4 h-4 text-[#f17b54]" />
+                  <span>Animated GIF</span>
+                </div>
+                <div className="public-card p-3 rounded-3xl">
+                  <div className="w-full rounded-2xl overflow-hidden bg-[#110c0a] flex items-center justify-center p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={gifUrl}
+                      alt="Animated GIF"
+                      className="w-full h-auto max-h-[42vh] object-contain rounded-xl block"
+                    />
+                  </div>
                 </div>
                 <button
                   type="button"
                   disabled={downloadingUrl === gifUrl}
-                  onClick={() => downloadAsset(gifUrl, `animated-photo.gif`)}
-                  className="btn btn-primary btn-sm w-full text-xs py-2.5 font-semibold"
+                  onClick={() => downloadAsset(gifUrl, 'animated-photo.gif')}
+                  className="btn btn-primary btn-sm self-start px-5 py-2.5"
                 >
-                  {downloadingUrl === gifUrl ? '⏳ Downloading…' : '⬇ Download GIF'}
+                  <DownloadIcon className="w-4 h-4" />
+                  <span>{downloadingUrl === gifUrl ? 'Downloading…' : 'Download GIF'}</span>
                 </button>
-              </div>
+              </section>
             )}
 
-            {/* Single Photos Grid */}
             {originalUrls.length > 0 && (
-              <div className="w-full flex flex-col gap-2.5">
-                <span className="text-xs uppercase tracking-wider text-[#faf6ee] font-semibold flex items-center gap-1.5">
-                  📷 Individual Photos ({originalUrls.length})
-                </span>
-                <div className="grid grid-cols-2 gap-3 w-full">
+              <section className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-[#faf6ee] px-1">
+                  <ImageIcon className="w-4 h-4 text-[#f17b54]" />
+                  <span>Individual photos ({originalUrls.length})</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full">
                   {originalUrls.map((url, i) => (
                     <div
                       key={i}
-                      className="flex flex-col gap-1.5 p-2 rounded-2xl bg-white/5 border border-white/10 shadow-sm"
+                      className="public-card p-2.5 rounded-2xl flex flex-col gap-2.5"
                     >
-                      <div className="relative aspect-4/3 rounded-xl overflow-hidden bg-black">
+                      <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#110c0a]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={url}
@@ -237,20 +256,21 @@ export function SessionViewer({
                         type="button"
                         disabled={downloadingUrl === url}
                         onClick={() => downloadAsset(url, `photo-${i + 1}.jpg`)}
-                        className="btn btn-secondary btn-sm text-[11px] py-1.5 w-full hover:border-[#e24a21]"
+                        className="btn public-btn-secondary btn-sm w-full py-2"
                       >
-                        {downloadingUrl === url ? '⏳ Saving…' : `⬇ Save Photo ${i + 1}`}
+                        <DownloadIcon className="w-3.5 h-3.5" />
+                        <span>{downloadingUrl === url ? 'Saving…' : `Save photo ${i + 1}`}</span>
                       </button>
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
           </div>
-        </div>
+        </main>
       )}
 
-      <footer className="mt-10 pb-4 text-[11px] text-[#8e8179] text-center tracking-wider">
+      <footer className="mt-14 pb-4 text-xs text-[#9c8c80] text-center">
         Mingle Booth by Kala Kini
       </footer>
     </div>

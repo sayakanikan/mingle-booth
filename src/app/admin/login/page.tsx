@@ -1,16 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { loginAction } from '@/actions/auth';
-import Link from 'next/link';
+import { EyeIcon, EyeOffIcon } from '@/components/ui/Icons';
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
-
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -22,9 +19,9 @@ export default function AdminLoginPage() {
     try {
       const res = await loginAction(password);
       if (res.success) {
-        window.location.href = '/admin/camera';
+        window.location.href = '/admin/events';
       } else {
-        setError(res.error || 'Authentication failed');
+        setError(res.error || 'Incorrect password');
         setLoading(false);
       }
     } catch (err: unknown) {
@@ -34,32 +31,24 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#14100e] text-[#faf6ee] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background ambient glow */}
-      <div
-        className="absolute w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none -top-20 -left-20 opacity-25"
-        style={{ background: 'radial-gradient(circle, #e24a21, #f17b54)' }}
-      />
-      <div
-        className="absolute w-[400px] h-[400px] rounded-full blur-[130px] pointer-events-none -bottom-20 -right-20 opacity-20"
-        style={{ background: 'radial-gradient(circle, #e5a93c, #e24a21)' }}
-      />
-
-      <div className="glass-card max-w-sm w-full p-8 rounded-3xl text-center shadow-2xl flex flex-col items-center gap-5 relative z-10 border border-white/15">
+    <div className="min-h-screen bg-[#faf6ee] text-[#241712] flex items-center justify-center p-4">
+      <div className="surface-card max-w-sm w-full p-8 rounded-3xl flex flex-col items-center gap-6 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/mingle-booth-logo.png"
           alt="Mingle Booth by Kala Kini"
-          className="w-28 h-auto object-contain drop-shadow-[0_4px_20px_rgba(226,74,33,0.35)]"
+          className="w-32 h-auto object-contain"
         />
 
         <div>
-          <h2 className="text-2xl font-bold font-sans tracking-tight text-[#faf6ee]">Admin Access</h2>
-          <p className="text-xs text-[#c8beb7] mt-1">Enter password to configure photobooth</p>
+          <h1 className="ts-title text-2xl text-[#241712]">Admin sign in</h1>
+          <p className="text-sm text-[#6b5b51] mt-1">
+            Enter your password to manage events and frames.
+          </p>
         </div>
 
         {error && (
-          <div className="w-full p-3 rounded-xl bg-red-950/70 border border-red-500/40 text-red-300 text-xs text-center font-medium">
+          <div className="w-full p-3 rounded-xl bg-[#fdecec] border border-[#f7c6c2] text-[#b92c22] text-sm font-medium">
             {error}
           </div>
         )}
@@ -71,33 +60,28 @@ export default function AdminLoginPage() {
               autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password..."
-              className="w-full px-4 py-3 pr-11 rounded-xl bg-white/5 border border-white/15 text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-[#e24a21] focus:ring-1 focus:ring-[#e24a21] transition-all text-center tracking-wider font-mono"
+              placeholder="Password"
+              aria-label="Admin password"
+              className="input px-11 py-3 text-center"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs p-1"
-              tabIndex={-1}
-              title={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b5b51] hover:text-[#241712] p-1.5 rounded-lg"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? '🙈' : '👁️'}
+              {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
             </button>
           </div>
 
           <button
             type="submit"
             disabled={loading || !password.trim()}
-            className="btn btn-primary w-full py-3 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn btn-primary w-full py-3"
           >
-            {loading ? 'Verifying…' : 'Unlock Dashboard →'}
+            {loading ? 'Checking…' : 'Sign in'}
           </button>
         </form>
-
-        <Link href="/" className="text-xs text-zinc-400 hover:text-zinc-200 transition-colors inline-flex items-center gap-1">
-          <span>←</span>
-          <span>Return to Mingle</span>
-        </Link>
       </div>
     </div>
   );

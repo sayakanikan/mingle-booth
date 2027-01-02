@@ -5,7 +5,7 @@ export default function RootLoading() {
   return (
     <LoadingOverlay
       message="Loading Mingle Booth…"
-      submessage="Setting up photo experience"
+      submessage="Please wait a moment"
     />
   );
 }

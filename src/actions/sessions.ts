@@ -3,62 +3,7 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
-import { SessionData, SessionPhotoData } from '@/types';
-
-export async function saveSessionAction(params: {
-  session: {
-    id: string;
-    layout: string;
-    photoCount: number;
-    stripUrl: string;
-    gifUrl: string | null;
-    viewerUrl: string | null;
-    stripW: number;
-    stripH: number;
-    frameUrl?: string | null;
-  };
-  photos: SessionPhotoData[];
-}): Promise<{ success: boolean; error?: string }> {
-  try {
-    const { session, photos } = params;
-
-    const activeEvent = await prisma.event.findFirst({
-      where: { isActive: true },
-    });
-    const targetEventId = activeEvent?.id || 'default';
-
-    await prisma.photoSession.create({
-      data: {
-        id: session.id,
-        eventId: targetEventId,
-        layout: session.layout,
-        photoCount: session.photoCount,
-        stripUrl: session.stripUrl,
-        gifUrl: session.gifUrl,
-        viewerUrl: session.viewerUrl,
-        stripW: session.stripW,
-        stripH: session.stripH,
-        frameUrl: session.frameUrl ?? null,
-        photos: {
-          create: photos.map((p) => ({
-            slotIndex: p.slotIndex,
-            url: p.url,
-            slotX: p.slotX,
-            slotY: p.slotY,
-            slotW: p.slotW,
-            slotH: p.slotH,
-          })),
-        },
-      },
-    });
-
-    revalidatePath('/admin/events');
-    revalidatePath('/admin/gallery');
-    return { success: true };
-  } catch (err: unknown) {
-    return { success: false, error: (err as Error).message };
-  }
-}
+import { SessionData } from '@/types';
 
 function extractCloudinaryPublicId(url: string | null | undefined): string | null {
   if (!url || typeof url !== 'string' || !url.includes('cloudinary.com')) return null;

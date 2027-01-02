@@ -10,6 +10,14 @@ import {
   deleteEventAction,
 } from '@/actions/events';
 import { useToast } from '@/components/ui/Toast';
+import {
+  CalendarIcon,
+  EditIcon,
+  ExternalLinkIcon,
+  ImageIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@/components/ui/Icons';
 
 interface EventsManagerProps {
   initialEvents: EventData[];
@@ -20,15 +28,13 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   const [isCreating, setIsCreating] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventData | null>(null);
 
-  // Form states
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [setActiveNow, setSetActiveNow] = useState(true);
   const [saveToLocalGallery, setSaveToLocalGallery] = useState(false);
   const [printLimitInput, setPrintLimitInput] = useState('');
   const [printEnabled, setPrintEnabled] = useState(true);
-  
-  // Granular loading states
+
   const [creatingLoading, setCreatingLoading] = useState(false);
   const [activatingId, setActivatingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -39,7 +45,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      toast('Please enter an event title', 'error');
+      toast('Enter an event title', 'error');
       return;
     }
 
@@ -57,7 +63,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
       });
 
       if (res.success && res.eventId) {
-        toast('Event created successfully!', 'success');
+        toast('Event created', 'success');
         const newEvent: EventData = {
           id: res.eventId,
           title,
@@ -104,7 +110,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
             isActive: ev.id === eventId,
           }))
         );
-        toast('Event activated! Photo booth will now capture for this event.', 'success');
+        toast('Event set as active', 'success');
       } else {
         toast('Error activating event: ' + res.error, 'error');
       }
@@ -130,7 +136,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
       });
 
       if (res.success) {
-        toast('Event updated!', 'success');
+        toast('Event updated', 'success');
         setEvents((prev) =>
           prev.map((ev) => (ev.id === editingEvent.id ? { ...editingEvent } : ev))
         );
@@ -148,7 +154,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   const handleDelete = async (eventId: string, eventTitle: string, sessionCount = 0) => {
     const confirmMsg =
       sessionCount > 0
-        ? `Delete "${eventTitle}" and all ${sessionCount} photo sessions? This will also remove photos from cloud storage and cannot be undone.`
+        ? `Delete "${eventTitle}" and all ${sessionCount} photo sessions? This also removes photos from cloud storage and cannot be undone.`
         : `Delete "${eventTitle}"?`;
 
     if (!confirm(confirmMsg)) return;
@@ -160,7 +166,6 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         toast('Event deleted', 'info');
         setEvents((prev) => {
           const filtered = prev.filter((ev) => ev.id !== eventId);
-          // If the deleted event was active, the backend activates the next available event
           if (filtered.length > 0 && !filtered.some((e) => e.isActive)) {
             filtered[0].isActive = true;
           }
@@ -177,41 +182,44 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   };
 
   return (
-    <div className="flex flex-col gap-8 pb-12">
+    <div className="flex flex-col gap-7 pb-10">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ts-switchboard-head">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold font-sans tracking-tight">Events &amp; Gallery</h2>
-          <p className="text-sm text-zinc-400 mt-1.5">
-            Manage your photo booth events. Click any event card to browse and download its photo strips.
+          <h1 className="ts-title text-2xl sm:text-3xl text-[#241712]">Events</h1>
+          <p className="text-sm text-[#6b5b51] mt-1">
+            Create events, set the active event, and open photo galleries.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setIsCreating(true)}
-          className="btn btn-primary btn-md shadow-xl text-xs sm:text-sm px-5 py-2.5 flex items-center gap-2 self-start sm:self-auto font-semibold"
+          className="btn btn-primary btn-sm px-4 py-2.5"
         >
-          <span>➕</span>
-          <span>New Event</span>
+          <PlusIcon className="w-4 h-4" />
+          <span>New event</span>
         </button>
       </div>
 
       {/* Events Grid */}
       {events.length === 0 ? (
-        <div className="p-14 text-center text-zinc-400 text-sm glass rounded-3xl border border-white/10 flex flex-col items-center gap-4">
-          <span className="text-4xl">🎉</span>
-          <p>No events found. Create your first event to start taking photos in the booth!</p>
+        <div className="surface-card p-14 text-center flex flex-col items-center gap-3 rounded-3xl">
+          <span className="w-12 h-12 rounded-2xl bg-[#f3ece0] text-[#6b5b51] flex items-center justify-center">
+            <CalendarIcon className="w-6 h-6" />
+          </span>
+          <p className="text-sm text-[#6b5b51]">No events yet. Create your first event to start.</p>
           <button
             type="button"
             onClick={() => setIsCreating(true)}
-            className="btn btn-primary btn-sm mt-2 text-xs"
+            className="btn btn-primary btn-sm mt-2"
           >
-            Create First Event
+            <PlusIcon className="w-4 h-4" />
+            <span>Create event</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {events.map((ev) => {
             const formattedDate = ev.createdAt
               ? new Date(ev.createdAt).toLocaleDateString(undefined, {
@@ -224,130 +232,117 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
             return (
               <div
                 key={ev.id}
-                className={`relative rounded-3xl glass p-6 flex flex-col justify-between gap-5 transition-all shadow-xl border overflow-hidden ${
-                  ev.isActive
-                    ? 'border-purple-500/60 ring-2 ring-purple-500/25 bg-purple-950/20'
-                    : 'border-white/10 hover:border-white/20'
-                } ${deletingId === ev.id ? 'opacity-50 pointer-events-none' : ''}`}
+                className={`relative surface-card p-5 sm:p-6 flex flex-col justify-between gap-5 overflow-hidden transition-colors ${
+                  ev.isActive ? 'border-[#e24a21]/60 bg-[#fffdf9]' : 'hover:border-[#d2c2aa]'
+                } ${deletingId === ev.id ? 'opacity-60 pointer-events-none' : ''}`}
               >
-                {/* Deleting Overlay */}
                 {deletingId === ev.id && (
-                  <div className="absolute inset-0 z-20 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2">
-                    <div className="w-8 h-8 rounded-full border-2 border-red-500/30 border-t-red-400 animate-spin" />
-                    <span className="text-xs font-semibold text-red-200">Deleting Event…</span>
-                    <span className="text-[10px] text-zinc-400">Removing photos and storage</span>
+                  <div className="absolute inset-0 z-20 bg-[#faf6ee]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2">
+                    <div className="w-7 h-7 rounded-full border-2 border-[#e8dfd1] border-t-[#d63d32] animate-spin" />
+                    <span className="text-sm font-medium text-[#241712]">Deleting event…</span>
                   </div>
                 )}
 
-                {/* Top Row: Status Badge & Actions */}
+                {/* Status & Actions */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     {ev.isActive ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm shadow-emerald-500/10">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        Active Event
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#e7f5ee] text-[#146542] border border-[#b9e2ce]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#1e8758]" />
+                        Active
                       </span>
                     ) : (
                       <button
                         type="button"
                         disabled={activatingId !== null || deletingId !== null}
                         onClick={() => handleActivate(ev.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/10 hover:bg-purple-600/30 hover:border-purple-500/40 text-zinc-300 hover:text-purple-200 border border-white/10 transition-all shadow-sm disabled:opacity-50"
-                        title="Activate this event for the photo booth"
+                        className="btn btn-secondary btn-sm py-1 px-3 text-xs"
                       >
-                        {activatingId === ev.id ? (
-                          <>
-                            <span className="w-3 h-3 rounded-full border-2 border-purple-400/30 border-t-purple-400 animate-spin inline-block" />
-                            <span>Activating…</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>⚡</span>
-                            <span>Set as Active</span>
-                          </>
-                        )}
+                        {activatingId === ev.id ? 'Activating…' : 'Set active'}
                       </button>
-                    )}
-                    {ev.saveToLocalGallery && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#e24a21]/20 text-[#fdeee9] border border-[#e24a21]/30 shadow-sm"
-                        title="Auto-save to local gallery enabled"
-                      >
-                        💾 Local
-                      </span>
-                    )}
-                    {ev.printEnabled === false && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-zinc-500/20 text-zinc-300 border border-white/15 shadow-sm"
-                        title="Printing is disabled for this event"
-                      >
-                        🚫 No Print
-                      </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
                     <button
                       type="button"
                       disabled={activatingId !== null || deletingId !== null}
                       onClick={() => setEditingEvent(ev)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-all disabled:opacity-50"
-                      title="Edit event details"
+                      className="btn btn-secondary btn-icon border-transparent bg-transparent hover:bg-[#f3ece0] hover:border-transparent"
+                      title="Edit event"
+                      aria-label="Edit event"
                     >
-                      ✏️
+                      <EditIcon className="w-4 h-4 text-[#6b5b51]" />
                     </button>
                     <button
                       type="button"
                       disabled={activatingId !== null || deletingId !== null}
                       onClick={() => handleDelete(ev.id, ev.title, ev.sessionCount)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-50"
+                      className="btn btn-icon border-transparent bg-transparent hover:bg-[#fdecec] hover:text-[#b92c22] text-[#6b5b51]"
                       title="Delete event"
+                      aria-label="Delete event"
                     >
-                      {deletingId === ev.id ? (
-                        <span className="w-3.5 h-3.5 rounded-full border-2 border-red-400/30 border-t-red-400 animate-spin inline-block" />
-                      ) : (
-                        '🗑️'
-                      )}
+                      <TrashIcon className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                {/* Event Information */}
+                {/* Title & Subtitle */}
                 <div>
-                  <h3 className="text-xl font-bold font-sans text-white tracking-tight line-clamp-1">
+                  <h2 className="font-fun font-semibold text-xl text-[#241712] line-clamp-1">
                     {ev.title}
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-1 line-clamp-1">
+                  </h2>
+                  <p className="font-fun text-sm text-[#6b5b51] mt-0.5 line-clamp-1">
                     {ev.subtitle || 'by Kala Kini'}
                   </p>
+
+                  {/* Quiet Event Settings Summary */}
+                  <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                    {ev.printEnabled === false ? (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f3ece0] text-[#6b5b51]">
+                        Printing off
+                      </span>
+                    ) : ev.printLimit != null ? (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#fdeee8] text-[#c93b15]">
+                        Max {ev.printLimit} {ev.printLimit === 1 ? 'print' : 'prints'}
+                      </span>
+                    ) : null}
+                    {ev.saveToLocalGallery && (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f3ece0] text-[#6b5b51]">
+                        Local backup
+                      </span>
+                    )}
+                  </div>
                 </div>
 
-                {/* Metrics Pill */}
-                <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs text-zinc-400">
-                  <span className="flex items-center gap-1.5 font-medium text-zinc-300">
-                    <span>📸</span>
-                    <span>{ev.sessionCount ?? 0} Photo Sessions</span>
+                {/* Meta Row */}
+                <div className="flex items-center justify-between pt-3 border-t border-[#efe7db] text-xs text-[#6b5b51]">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#241712]">
+                    <ImageIcon className="w-3.5 h-3.5 text-[#e24a21]" />
+                    <span>
+                      {ev.sessionCount ?? 0} {ev.sessionCount === 1 ? 'session' : 'sessions'}
+                    </span>
                   </span>
                   <span>{formattedDate}</span>
                 </div>
 
-                {/* Main Link to Gallery */}
+                {/* Footer Actions */}
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/admin/events/${ev.id}`}
-                    className="btn btn-secondary btn-sm flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 group-hover:border-purple-400/50 hover:bg-purple-600/20 hover:text-purple-200 transition-all"
+                    className="btn btn-secondary btn-sm flex-1 py-2"
                   >
-                    <span>🖼️ Manage Photos ({ev.sessionCount ?? 0})</span>
-                    <span>➔</span>
+                    Open gallery
                   </Link>
                   <a
                     href={`/e/${ev.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-secondary btn-sm px-3 py-2.5 text-xs text-zinc-300 hover:text-white hover:border-purple-400 transition-all"
-                    title="View public event gallery"
+                    className="btn btn-secondary btn-icon"
+                    title="Open public gallery"
+                    aria-label="Open public gallery"
                   >
-                    <span>🌐</span>
+                    <ExternalLinkIcon className="w-4 h-4" />
                   </a>
                 </div>
               </div>
@@ -356,70 +351,69 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         </div>
       )}
 
-      {/* Modal: Create Event */}
+      {/* Create Event Modal */}
       {isCreating && (
         <div
           onClick={() => !creatingLoading && setIsCreating(false)}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#241712]/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
+            role="dialog"
+            aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="glass-card max-w-md w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-5 border border-purple-500/30 shadow-2xl"
+            className="surface-card max-w-md w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-5 shadow-[0_24px_64px_-12px_rgba(36,23,18,0.28)]"
           >
             <div>
-              <h3 className="text-xl font-bold font-sans text-hero-gradient">Create New Event</h3>
-              <p className="text-xs text-zinc-400 mt-1">
-                Enter details for your upcoming event.
+              <h2 className="ts-title text-xl text-[#241712]">New event</h2>
+              <p className="text-sm text-[#6b5b51] mt-1">
+                Enter details for your event.
               </p>
             </div>
 
             <form onSubmit={handleCreate} className="flex flex-col gap-4">
               <div>
-                <label className="text-xs font-semibold text-zinc-300 block mb-1">
-                  Event Title <span className="text-purple-400">*</span>
+                <label className="text-xs font-medium text-[#241712] block mb-1.5">
+                  Event title
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Wedding of Sarah & Alex"
+                  placeholder="Wedding of Sarah & Alex"
                   value={title}
                   disabled={creatingLoading}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                  className="input disabled:opacity-50"
                   autoFocus
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-300 block mb-1">
-                  Subtitle / Date
+                <label className="text-xs font-medium text-[#241712] block mb-1.5">
+                  Subtitle or date
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. October 24, 2026 or by Kala Kini"
+                  placeholder="October 24, 2026"
                   value={subtitle}
                   disabled={creatingLoading}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                  className="input disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-center gap-2.5 pt-1">
+              <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  id="createPrintEnabled"
                   checked={printEnabled}
                   disabled={creatingLoading}
                   onChange={(e) => setPrintEnabled(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#e24a21] bg-black/40 border-white/20 focus:ring-[#e24a21]"
+                  className="w-4 h-4 accent-[#e24a21]"
                 />
-                <label htmlFor="createPrintEnabled" className="text-xs text-zinc-300 cursor-pointer select-none">
-                  Enable Printing for this Event
-                </label>
-              </div>
+                <span className="text-sm text-[#241712]">Enable printing for this event</span>
+              </label>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-300 block mb-1">
+                <label className="text-xs font-medium text-[#241712] block mb-1.5">
                   Max prints per session (empty = unlimited)
                 </label>
                 <input
@@ -431,61 +425,52 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                   value={printLimitInput}
                   disabled={creatingLoading || !printEnabled}
                   onChange={(e) => setPrintLimitInput(e.target.value)}
-                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                  className="input disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-center gap-2.5 pt-1">
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  id="setActiveNow"
                   checked={setActiveNow}
                   disabled={creatingLoading}
                   onChange={(e) => setSetActiveNow(e.target.checked)}
-                  className="w-4 h-4 rounded text-purple-600 bg-black/40 border-white/20 focus:ring-purple-500"
+                  className="w-4 h-4 accent-[#e24a21]"
                 />
-                <label htmlFor="setActiveNow" className="text-xs text-zinc-300 cursor-pointer select-none">
-                  Activate this event immediately for the photo booth
-                </label>
-              </div>
+                <span className="text-sm text-[#241712]">Set as active event immediately</span>
+              </label>
 
-              <div className="flex items-start gap-2.5 pt-1">
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  id="createSaveToLocalGallery"
                   checked={saveToLocalGallery}
                   disabled={creatingLoading}
                   onChange={(e) => setSaveToLocalGallery(e.target.checked)}
-                  className="w-4 h-4 mt-0.5 rounded text-[#e24a21] bg-black/40 border-white/20 focus:ring-[#e24a21]"
+                  className="w-4 h-4 mt-0.5 accent-[#e24a21]"
                 />
-                <label htmlFor="createSaveToLocalGallery" className="text-xs text-zinc-300 cursor-pointer select-none">
-                  <span className="font-medium text-white block">Auto-save to Local Gallery</span>
-                  <span className="text-[11px] text-zinc-400">Save strips, animated GIF, and photos to ./gallery/ on this machine</span>
-                </label>
-              </div>
+                <span className="text-sm text-[#241712]">
+                  Auto-save to local gallery
+                  <span className="block text-xs text-[#6b5b51] mt-0.5">
+                    Saves strips, GIF, and raw photos to ./gallery/
+                  </span>
+                </span>
+              </label>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#efe7db]">
                 <button
                   type="button"
                   disabled={creatingLoading}
                   onClick={() => setIsCreating(false)}
-                  className="btn btn-secondary btn-sm text-xs px-4 disabled:opacity-50"
+                  className="btn btn-secondary btn-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingLoading}
-                  className="btn btn-primary btn-sm text-xs px-5 shadow-lg flex items-center gap-1.5 disabled:opacity-50"
+                  className="btn btn-primary btn-sm px-5"
                 >
-                  {creatingLoading ? (
-                    <>
-                      <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin inline-block" />
-                      <span>Creating Event…</span>
-                    </>
-                  ) : (
-                    'Create Event'
-                  )}
+                  {creatingLoading ? 'Creating…' : 'Create event'}
                 </button>
               </div>
             </form>
@@ -493,25 +478,29 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
         </div>
       )}
 
-      {/* Modal: Edit Event */}
+      {/* Edit Event Modal */}
       {editingEvent && (
         <div
           onClick={() => !updatingLoading && setEditingEvent(null)}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#241712]/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
+            role="dialog"
+            aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="glass-card max-w-md w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-5 border border-purple-500/30 shadow-2xl"
+            className="surface-card max-w-md w-full p-6 sm:p-7 rounded-3xl flex flex-col gap-5 shadow-[0_24px_64px_-12px_rgba(36,23,18,0.28)]"
           >
             <div>
-              <h3 className="text-xl font-bold font-sans text-hero-gradient">Edit Event</h3>
-              <p className="text-xs text-zinc-400 mt-1">Update event name or subtitle.</p>
+              <h2 className="ts-title text-xl text-[#241712]">Edit event</h2>
+              <p className="text-sm text-[#6b5b51] mt-1">
+                Update event title, printing, and backup settings.
+              </p>
             </div>
 
             <form onSubmit={handleUpdate} className="flex flex-col gap-4">
               <div>
-                <label className="text-xs font-semibold text-zinc-300 block mb-1">
-                  Event Title <span className="text-purple-400">*</span>
+                <label className="text-xs font-medium text-[#241712] block mb-1.5">
+                  Event title
                 </label>
                 <input
                   type="text"
@@ -521,13 +510,13 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                   onChange={(e) =>
                     setEditingEvent({ ...editingEvent, title: e.target.value })
                   }
-                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                  className="input disabled:opacity-50"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-300 block mb-1">
-                  Subtitle / Date
+                <label className="text-xs font-medium text-[#241712] block mb-1.5">
+                  Subtitle or date
                 </label>
                 <input
                   type="text"
@@ -536,14 +525,13 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                   onChange={(e) =>
                     setEditingEvent({ ...editingEvent, subtitle: e.target.value })
                   }
-                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                  className="input disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-center gap-2.5 pt-1">
+              <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  id="editPrintEnabled"
                   checked={editingEvent.printEnabled ?? true}
                   disabled={updatingLoading}
                   onChange={(e) =>
@@ -552,15 +540,13 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                       printEnabled: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 rounded text-[#e24a21] bg-black/40 border-white/20 focus:ring-[#e24a21]"
+                  className="w-4 h-4 accent-[#e24a21]"
                 />
-                <label htmlFor="editPrintEnabled" className="text-xs text-zinc-300 cursor-pointer select-none">
-                  Enable Printing for this Event
-                </label>
-              </div>
+                <span className="text-sm text-[#241712]">Enable printing for this event</span>
+              </label>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-300 block mb-1">
+                <label className="text-xs font-medium text-[#241712] block mb-1.5">
                   Max prints per session (empty = unlimited)
                 </label>
                 <input
@@ -577,49 +563,43 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
                       printLimit: e.target.value.trim() === '' ? null : Number(e.target.value),
                     })
                   }
-                  className="input text-xs sm:text-sm w-full disabled:opacity-50"
+                  className="input disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-start gap-2.5 pt-1">
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  id="editSaveToLocalGallery"
                   checked={Boolean(editingEvent.saveToLocalGallery)}
                   disabled={updatingLoading}
                   onChange={(e) =>
                     setEditingEvent({ ...editingEvent, saveToLocalGallery: e.target.checked })
                   }
-                  className="w-4 h-4 mt-0.5 rounded text-[#e24a21] bg-black/40 border-white/20 focus:ring-[#e24a21]"
+                  className="w-4 h-4 mt-0.5 accent-[#e24a21]"
                 />
-                <label htmlFor="editSaveToLocalGallery" className="text-xs text-zinc-300 cursor-pointer select-none">
-                  <span className="font-medium text-white block">Auto-save to Local Gallery</span>
-                  <span className="text-[11px] text-zinc-400">Save strips, animated GIF, and photos to ./gallery/ on this machine</span>
-                </label>
-              </div>
+                <span className="text-sm text-[#241712]">
+                  Auto-save to local gallery
+                  <span className="block text-xs text-[#6b5b51] mt-0.5">
+                    Saves strips, GIF, and raw photos to ./gallery/
+                  </span>
+                </span>
+              </label>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#efe7db]">
                 <button
                   type="button"
                   disabled={updatingLoading}
                   onClick={() => setEditingEvent(null)}
-                  className="btn btn-secondary btn-sm text-xs px-4 disabled:opacity-50"
+                  className="btn btn-secondary btn-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updatingLoading}
-                  className="btn btn-primary btn-sm text-xs px-5 shadow-lg flex items-center gap-1.5 disabled:opacity-50"
+                  className="btn btn-primary btn-sm px-5"
                 >
-                  {updatingLoading ? (
-                    <>
-                      <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin inline-block" />
-                      <span>Saving…</span>
-                    </>
-                  ) : (
-                    'Save Changes'
-                  )}
+                  {updatingLoading ? 'Saving…' : 'Save changes'}
                 </button>
               </div>
             </form>

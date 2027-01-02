@@ -1,5 +1,4 @@
-import { getBoothSettings } from '@/lib/settings';
-import { Booth } from '@/components/booth/Booth';
+import { redirect } from 'next/navigation';
 import { SessionViewer } from '@/components/SessionViewer';
 
 interface PageProps {
@@ -34,7 +33,5 @@ export default async function Page({ searchParams }: PageProps) {
     );
   }
 
-  const settings = await getBoothSettings();
-
-  return <Booth initialSettings={settings} />;
+  redirect('/admin');
 }

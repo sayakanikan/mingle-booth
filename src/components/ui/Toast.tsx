@@ -33,19 +33,29 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto p-3.5 px-4 rounded-xl text-sm font-medium shadow-xl border backdrop-blur-md transition-all animate-bounce-short ${
+            role="status"
+            className={`pointer-events-auto flex items-center gap-2.5 p-3.5 px-4 rounded-2xl text-sm font-medium bg-white text-[#241712] border shadow-[0_12px_30px_-10px_rgba(36,23,18,0.2)] ${
               t.type === 'error'
-                ? 'bg-red-950/85 border-red-500/40 text-red-200'
+                ? 'border-[#f7c6c2]'
                 : t.type === 'success'
-                ? 'bg-emerald-950/85 border-emerald-500/40 text-emerald-200'
-                : 'bg-zinc-900/90 border-zinc-700 text-zinc-100'
+                ? 'border-[#b9e2ce]'
+                : 'border-[#e8dfd1]'
             }`}
           >
-            {t.message}
+            <span
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                t.type === 'error'
+                  ? 'bg-[#d63d32]'
+                  : t.type === 'success'
+                  ? 'bg-[#1e8758]'
+                  : 'bg-[#e24a21]'
+              }`}
+            />
+            <span className="leading-snug">{t.message}</span>
           </div>
         ))}
       </div>

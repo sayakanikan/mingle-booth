@@ -6,29 +6,16 @@ interface LoadingOverlayProps {
 }
 
 export function LoadingOverlay({
-  message = 'Loading, please wait…',
-  submessage = 'Preparing your experience',
+  message = 'Loading…',
+  submessage = 'Please wait a moment',
 }: LoadingOverlayProps) {
   return (
-    <div className="fixed inset-0 z-[9999] bg-[#0a0a0f]/80 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center pointer-events-auto select-none animate-in fade-in duration-150">
-      <div className="relative w-16 h-16 flex items-center justify-center mb-4">
-        {/* Outer glowing pulsing ring */}
-        <div className="absolute inset-0 rounded-full border-4 border-purple-500/20 animate-ping" />
-        {/* Inner spinning gradient ring */}
-        <div className="w-14 h-14 rounded-full border-4 border-purple-500/30 border-t-purple-400 border-r-pink-400 animate-spin" />
-        <span className="absolute text-xl">📸</span>
-      </div>
-
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-sm font-semibold tracking-wide text-zinc-100">
-          {message}
-        </span>
-        {submessage && (
-          <span className="text-xs text-zinc-400">
-            {submessage}
-          </span>
-        )}
-      </div>
+    <div className="fixed inset-0 z-[9999] bg-[#faf6ee]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center select-none">
+      <div className="w-10 h-10 rounded-full border-[3px] border-[#e8dfd1] border-t-[#e24a21] animate-spin mb-4" />
+      <span className="text-sm font-medium text-[#241712]">{message}</span>
+      {submessage && (
+        <span className="text-xs text-[#6b5b51] mt-1">{submessage}</span>
+      )}
     </div>
   );
 }

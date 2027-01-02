@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { logoutAction } from '@/actions/auth';
 import { isAdminAuthenticated } from '@/lib/auth';
 import { AdminNav } from '@/components/admin/AdminNav';
+import { LogoutIcon } from '@/components/ui/Icons';
 import { redirect } from 'next/navigation';
 
 export default async function AdminLayout({
@@ -23,48 +24,43 @@ export default async function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#14100e] text-[#faf6ee] flex flex-col font-sans">
-      {/* Top Header */}
-      <header className="h-16 border-b border-white/10 px-4 md:px-6 flex items-center justify-between bg-[#181311]/90 backdrop-blur-md sticky top-0 z-30">
-        <div className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/mingle-booth-logo.png"
-            alt="Mingle Booth Logo"
-            className="w-9 h-9 object-contain drop-shadow-[0_2px_8px_rgba(226,74,33,0.3)]"
-          />
-          <div>
-            <h1 className="font-bold text-sm md:text-base text-[#faf6ee]">Admin Dashboard</h1>
-            <p className="text-[10px] text-[#c8beb7] hidden sm:block">Mingle Booth by Kala Kini Experience Manager</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            href="/"
-            className="btn btn-secondary btn-sm text-xs px-2.5 sm:px-3"
-            target="_blank"
-            title="Open Mingle in new tab"
-          >
-            📸 <span className="hidden xs:inline">View</span> Booth
+    <div className="min-h-screen bg-[#faf6ee] text-[#241712] flex flex-col">
+      {/* Switchboard Header */}
+      <header className="sticky top-0 z-30 bg-[#faf6ee]/95 backdrop-blur-md border-b border-[#e8dfd1]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/admin/events" className="flex items-center gap-2.5 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/mingle-booth-logo.png"
+              alt="Mingle Booth"
+              className="h-9 w-auto object-contain"
+            />
+            <span className="text-sm font-medium text-[#6b5b51] hidden sm:inline">
+              Admin
+            </span>
           </Link>
-          <form action={handleLogout}>
-            <button type="submit" className="btn btn-danger btn-sm text-xs px-2.5 sm:px-3">
-              Log Out
+
+          <div className="hidden md:flex items-center">
+            <AdminNav />
+          </div>
+
+          <form action={handleLogout} className="shrink-0">
+            <button type="submit" className="btn btn-secondary btn-sm">
+              <LogoutIcon className="w-4 h-4" />
+              <span>Log out</span>
             </button>
           </form>
         </div>
+
+        {/* Mobile Switchboard Tabs */}
+        <div className="md:hidden border-t border-[#e8dfd1]/80 px-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <AdminNav />
+        </div>
       </header>
 
-      {/* Main Body */}
-      <div className="flex-1 flex flex-col md:flex-row min-h-0">
-        <AdminNav />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 lg:p-10">
-          <div className="max-w-4xl mx-auto w-full space-y-8">
-            {children}
-          </div>
-        </main>
-      </div>
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-10">
+        {children}
+      </main>
     </div>
   );
 }
